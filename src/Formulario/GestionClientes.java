@@ -5,6 +5,8 @@
 package Formulario;
 
 import modelo.Cliente;
+import modelo.ComparadorClientePorNombre;
+import java.util.Collections;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import dao.ClienteDAO;
@@ -71,6 +73,7 @@ public GestionClientes(String rol) {
     modelo.setRowCount(0);
 
     clientesActuales = clienteDAO.listar();
+    Collections.sort(clientesActuales, new ComparadorClientePorNombre());
 
     for (Cliente cliente : clientesActuales) {
 

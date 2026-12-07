@@ -7,8 +7,9 @@ import java.sql.ResultSet;
 import java.util.ArrayList;
 import modelo.Cliente;
 
-public class ClienteDAO {
+public class ClienteDAO implements DAO<Cliente, String> {
 
+    @Override
     public ArrayList<Cliente> listar() {
 
         ArrayList<Cliente> clientes
@@ -49,6 +50,7 @@ public class ClienteDAO {
         return clientes;
     }
 
+    @Override
     public Cliente buscar(
             String cedula
     ) {
@@ -138,6 +140,7 @@ public class ClienteDAO {
         return false;
     }
 
+    @Override
     public boolean insertar(
             Cliente cliente
     ) {
@@ -204,6 +207,7 @@ public class ClienteDAO {
         }
     }
 
+    @Override
     public boolean actualizar(
             String cedulaOriginal,
             Cliente cliente
@@ -281,6 +285,7 @@ public class ClienteDAO {
         }
     }
 
+    @Override
     public boolean eliminar(
             String cedula
     ) {
