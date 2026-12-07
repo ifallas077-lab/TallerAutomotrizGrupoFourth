@@ -1,7 +1,7 @@
 package modelo;
 
 
-public class Servicio {
+public class Servicio implements Resumible {
     
     private int codigo;
     private String descripcion;
@@ -111,6 +111,7 @@ public class Servicio {
     }
     
     
+    @Override
     public void mostrarInformacion() {
 
     System.out.println("Código: " + codigo);
