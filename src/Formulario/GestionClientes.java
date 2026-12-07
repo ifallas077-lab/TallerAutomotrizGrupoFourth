@@ -8,7 +8,6 @@ import modelo.Cliente;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import dao.ClienteDAO;
-import dao.Conexion;
 
 /**
  *
@@ -19,7 +18,9 @@ public class GestionClientes extends javax.swing.JFrame {
 
     private String rol;
     private int filaSeleccionada = -1;
-    private final ClienteDAO dao = new ClienteDAO();
+    private final ClienteDAO clienteDAO = new ClienteDAO();
+    private java.util.ArrayList<Cliente> clientesActuales = new java.util.ArrayList<>();
+    private String cedulaOriginal = null;
     
     private void configurarTabla() {
 
@@ -69,7 +70,9 @@ public GestionClientes(String rol) {
 
     modelo.setRowCount(0);
 
-    for (Cliente cliente : dao.listar()) {
+    clientesActuales = clienteDAO.listar();
+
+    for (Cliente cliente : clientesActuales) {
 
         modelo.addRow(new Object[]{
             cliente.getCedula(),
@@ -149,6 +152,7 @@ private void limpiarFormulario() {
 
     tablaClientes.clearSelection();
     filaSeleccionada = -1;
+    cedulaOriginal = null;
 
     txtCedula.requestFocus();
 }
@@ -446,20 +450,24 @@ private void limpiarFormulario() {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
-  if (!validarCampos()) {
+    if (!validarCampos()) {
         return;
     }
-
     Cliente cliente = obtenerDesdeControles();
-
-    dao.guardar(cliente);
-
-    cargarTabla();
-    limpiarFormulario();
-
-    JOptionPane.showMessageDialog(this,
-            "Cliente guardado correctamente");
-
+    if (clienteDAO.existe(cliente.getCedula())) {
+        JOptionPane.showMessageDialog(this,
+                "Ya existe un cliente con esa cédula");
+        return;
+    }
+    if (clienteDAO.insertar(cliente)) {
+        cargarTabla();
+        limpiarFormulario();
+        JOptionPane.showMessageDialog(this,
+                "Cliente guardado correctamente");
+    } else {
+        JOptionPane.showMessageDialog(this,
+                "No se pudo guardar; revise la consola/BD.");
+    }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void chkEstadoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_chkEstadoActionPerformed
@@ -480,36 +488,39 @@ menu.setVisible(true);
     }//GEN-LAST:event_btnVolverActionPerformed
 
     private void btnEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarActionPerformed
-      if (filaSeleccionada == -1) {
+    if (cedulaOriginal == null) {
         JOptionPane.showMessageDialog(this,
                 "Seleccione un cliente para editar");
         return;
     }
-
     if (!validarCampos()) {
         return;
     }
-
     Cliente cliente = obtenerDesdeControles();
-
-    cliente.setCedula(tablaClientes.getValueAt(filaSeleccionada, 0).toString());
-
-    dao.actualizar(cliente);
-
-    cargarTabla();
-    limpiarFormulario();
-
-    JOptionPane.showMessageDialog(this,
-            "Cliente editado correctamente");
-
+    if (!cliente.getCedula().equals(cedulaOriginal)
+            && clienteDAO.existe(cliente.getCedula())) {
+        JOptionPane.showMessageDialog(this,
+                "Ya existe un cliente con esa cédula");
+        return;
+    }
+    if (clienteDAO.actualizar(cedulaOriginal, cliente)) {
+        cargarTabla();
+        limpiarFormulario();
+        JOptionPane.showMessageDialog(this,
+                "Cliente editado correctamente");
+    } else {
+        JOptionPane.showMessageDialog(this,
+                "No se pudo actualizar.");
+    }
     }//GEN-LAST:event_btnEditarActionPerformed
 
     private void tablaClientesMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tablaClientesMouseClicked
-        filaSeleccionada = tablaClientes.getSelectedRow();
-
-if (filaSeleccionada >= 0) {
-    Cliente c = dao.listar().get(filaSeleccionada);
-
+    int vista = tablaClientes.getSelectedRow();
+    if (vista < 0) {
+        return;
+    }
+    filaSeleccionada = tablaClientes.convertRowIndexToModel(vista);
+    Cliente c = clientesActuales.get(filaSeleccionada);
     txtCedula.setText(c.getCedula());
     txtNombre.setText(c.getNombre());
     txtTelefono.setText(c.getTelefono());
@@ -517,68 +528,58 @@ if (filaSeleccionada >= 0) {
     txtDireccion.setText(c.getDireccion());
     txtFechaRegistro.setText(c.getFechaRegistro());
     chkEstado.setSelected(c.isEstado());
-}
-        
+    cedulaOriginal = c.getCedula();
     }//GEN-LAST:event_tablaClientesMouseClicked
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
-     String cedula = txtCedula.getText().trim();
-
-if (cedula.isEmpty()) {
-    JOptionPane.showMessageDialog(this,
-            "Ingrese la cédula");
-    return;
-}
-
-for (int i = 0; i < dao.listar().size(); i++) {
-
-    Cliente c = dao.listar().get(i);
-
-    if (c.getCedula().equals(cedula)) {
-
-        tablaClientes.setRowSelectionInterval(i, i);
-        filaSeleccionada = i;
-
-        txtCedula.setText(c.getCedula());
-        txtNombre.setText(c.getNombre());
-        txtTelefono.setText(c.getTelefono());
-        txtCorreo.setText(c.getCorreo());
-        txtDireccion.setText(c.getDireccion());
-        txtFechaRegistro.setText(c.getFechaRegistro());
-        chkEstado.setSelected(c.isEstado());
-
+    String cedula = txtCedula.getText().trim();
+    if (cedula.isEmpty()) {
+        JOptionPane.showMessageDialog(this,
+                "Ingrese la cédula");
         return;
     }
-}
-
-JOptionPane.showMessageDialog(this,
-        "Cliente no encontrado");
+    for (int i = 0; i < clientesActuales.size(); i++) {
+        Cliente c = clientesActuales.get(i);
+        if (c.getCedula().equals(cedula)) {
+            tablaClientes.setRowSelectionInterval(i, i);
+            filaSeleccionada = i;
+            txtCedula.setText(c.getCedula());
+            txtNombre.setText(c.getNombre());
+            txtTelefono.setText(c.getTelefono());
+            txtCorreo.setText(c.getCorreo());
+            txtDireccion.setText(c.getDireccion());
+            txtFechaRegistro.setText(c.getFechaRegistro());
+            chkEstado.setSelected(c.isEstado());
+            cedulaOriginal = c.getCedula();
+            return;
+        }
+    }
+    JOptionPane.showMessageDialog(this,
+            "Cliente no encontrado");
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
-     if (filaSeleccionada == -1) {
-    JOptionPane.showMessageDialog(this,
-            "Seleccione un cliente para eliminar");
-    return;
-}
-
-int respuesta = JOptionPane.showConfirmDialog(this,
-        "¿Desea eliminar el cliente?",
-        "Confirmar eliminación",
-        JOptionPane.YES_NO_OPTION);
-
-if (respuesta == JOptionPane.YES_OPTION) {
-
-    Cliente c = dao.listar().get(filaSeleccionada);
-
-    dao.eliminar(c.getCedula());
-
-    cargarTabla();
-    limpiarFormulario();
-
-    JOptionPane.showMessageDialog(this,
-            "Cliente eliminado correctamente");
-}
+    if (cedulaOriginal == null) {
+        JOptionPane.showMessageDialog(this,
+                "Seleccione un cliente para eliminar");
+        return;
+    }
+    int respuesta = JOptionPane.showConfirmDialog(this,
+            "¿Desea eliminar el cliente?",
+            "Confirmar eliminación",
+            JOptionPane.YES_NO_OPTION);
+    if (respuesta != JOptionPane.YES_OPTION) {
+        return;
+    }
+    if (clienteDAO.eliminar(cedulaOriginal)) {
+        cargarTabla();
+        limpiarFormulario();
+        JOptionPane.showMessageDialog(this,
+                "Cliente eliminado correctamente");
+    } else {
+        JOptionPane.showMessageDialog(this,
+                "No se pudo eliminar el cliente.");
+    }
     }//GEN-LAST:event_btnEliminarActionPerformed
 
     private void txtCedulaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtCedulaActionPerformed

@@ -1,57 +1,17 @@
-
 package modelo;
 
-public class Cliente {
+public class Cliente extends Persona {
 
-    // ATRIBUTOS
-    private String cedula;
-    private String nombre;
-    private String telefono;
-    private String correo;
     private String direccion;
     private String fechaRegistro;
     private boolean estado;
 
-    public Cliente(String cedula, String nombre, String telefono, String correo, String direccion, String fechaRegistro, boolean estado) {
-        this.cedula = cedula;
-        this.nombre = nombre;
-        this.telefono = telefono;
-        this.correo = correo;
+    public Cliente(String cedula, String nombre, String telefono, String correo,
+            String direccion, String fechaRegistro, boolean estado) {
+        super(cedula, nombre, telefono, correo);
         this.direccion = direccion;
         this.fechaRegistro = fechaRegistro;
         this.estado = estado;
-    }
-
-    public String getCedula() {
-        return cedula;
-    }
-
-    public void setCedula(String cedula) {
-        this.cedula = cedula;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public String getTelefono() {
-        return telefono;
-    }
-
-    public void setTelefono(String telefono) {
-        this.telefono = telefono;
-    }
-
-    public String getCorreo() {
-        return correo;
-    }
-
-    public void setCorreo(String correo) {
-        this.correo = correo;
     }
 
     public String getDireccion() {
@@ -59,7 +19,11 @@ public class Cliente {
     }
 
     public void setDireccion(String direccion) {
-        this.direccion = direccion;
+        if (direccion == null || direccion.trim().equals("")) {
+            System.out.println("La direccion no es valida");
+        } else {
+            this.direccion = direccion;
+        }
     }
 
     public String getFechaRegistro() {
@@ -78,13 +42,16 @@ public class Cliente {
         this.estado = estado;
     }
 
+    @Override
     public void mostrarInformacion() {
-        System.out.println("Cédula: " + cedula);
-        System.out.println("Nombre: " + nombre);
-        System.out.println("Teléfono: " + telefono);
-        System.out.println("Correo: " + correo);
+        super.mostrarInformacion();
         System.out.println("Dirección: " + direccion);
         System.out.println("Fecha de registro: " + fechaRegistro);
         System.out.println("Estado: " + (estado ? "Activo" : "Inactivo"));
+    }
+
+    @Override
+    public String toString() {
+        return getCedula() + " - " + getNombre();
     }
 }
