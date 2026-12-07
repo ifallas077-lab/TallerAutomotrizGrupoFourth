@@ -3,31 +3,147 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package Formulario;
+
 import java.util.ArrayList;
 import modelo.Mecanico;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author crist
  */
 public class GestionTecnicos extends javax.swing.JFrame {
-   
+
     private String rol;
-private ArrayList<Mecanico> listaTecnicos = new ArrayList<>();
-private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(GestionTecnicos.class.getName());
+    private ArrayList<Mecanico> listaTecnicos = new ArrayList<>();
+    private int filaSeleccionada = -1;
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(GestionTecnicos.class.getName());
 
     /**
      * Creates new form GestionTecnicos
      */
-    public GestionTecnicos() {
-        initComponents();
-    }
-public GestionTecnicos(String rol){
+  public GestionTecnicos() {
     initComponents();
-    this.rol = rol;
+    setLocationRelativeTo(null);
+    configurarTabla();
+    cargarTabla();
+    limpiarFormulario();
 }
     
+    
+private void configurarTabla() {
+    DefaultTableModel modelo = new DefaultTableModel(
+            new Object[]{"Cedula", "Nombre", "Telefono",
+                "Correo", "Especialidad", "Estado"}, 0) {
+
+        @Override
+        public boolean isCellEditable(int fila, int columna) {
+            return false;
+        }
+    };
+
+    tblTecnicos.setModel(modelo);
+    tblTecnicos.setSelectionMode(
+            javax.swing.ListSelectionModel.SINGLE_SELECTION);
+    tblTecnicos.setAutoCreateRowSorter(false);
+}
+
+
+    private void cargarTabla() {
+        DefaultTableModel modelo = (DefaultTableModel) tblTecnicos.getModel();
+        modelo.setRowCount(0);
+
+        for (Mecanico mecanico : listaTecnicos) {
+            modelo.addRow(new Object[]{
+                mecanico.getCedula(),
+                mecanico.getNombre(),
+                mecanico.getTelefono(),
+                mecanico.getCorreo(),
+                mecanico.getEspecialidad(),
+                mecanico.isEstado() ? "Activo" : "Inactivo"
+            });
+        }
+    }
+
+   private Mecanico obtenerDesdeControles() {
+    return new Mecanico(
+            txtCedula.getText().trim(),
+            txtNombre.getText().trim(),
+            txtEspecialidad.getText().trim(),
+            txtTelefono.getText().trim(),
+            txtCorreo.getText().trim(),
+            chkEstado.isSelected()
+    );
+}
+
+    private boolean validarCampos() {
+
+        if (txtCedula.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Ingrese la cédula del técnico.");
+            txtCedula.requestFocus();
+            return false;
+        }
+
+        if (txtNombre.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Ingrese el nombre del técnico.");
+            txtNombre.requestFocus();
+            return false;
+        }
+
+        if (txtTelefono.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Ingrese el teléfono del técnico.");
+            txtTelefono.requestFocus();
+            return false;
+        }
+
+        if (txtCorreo.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Ingrese el correo del técnico.");
+            txtCorreo.requestFocus();
+            return false;
+        }
+
+        if (txtEspecialidad.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Ingrese la especialidad del técnico.");
+            txtEspecialidad.requestFocus();
+            return false;
+        }
+if (!txtTelefono.getText().trim().matches("[0-9]+")) {
+    JOptionPane.showMessageDialog(this, "Ingrese solo números");
+    txtTelefono.requestFocus();
+    return false;
+}
+
+if (!txtCorreo.getText().trim().contains("@")) {
+    JOptionPane.showMessageDialog(this, "Ingrese un correo válido");
+    txtCorreo.requestFocus();
+    return false;
+}
+        return true;
+    }
+
+    private void limpiarFormulario() {
+        txtCedula.setText("");
+        txtNombre.setText("");
+        txtTelefono.setText("");
+        txtCorreo.setText("");
+        txtEspecialidad.setText("");
+        chkEstado.setSelected(false);
+        tblTecnicos.clearSelection();
+        filaSeleccionada = -1;
+        txtCedula.requestFocus();
+
+    }
+
+   public GestionTecnicos(String rol) {
+    initComponents();
+    this.rol = rol;
+    setLocationRelativeTo(null);
+    configurarTabla();
+    cargarTabla();
+    limpiarFormulario();
+}
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -39,28 +155,30 @@ public GestionTecnicos(String rol){
 
         jScrollPane1 = new javax.swing.JScrollPane();
         jTable1 = new javax.swing.JTable();
-        btnGuardar = new javax.swing.JButton();
-        btnBuscar = new javax.swing.JButton();
-        btnLimpiar = new javax.swing.JButton();
-        btnEliminar = new javax.swing.JButton();
-        btnVolver = new javax.swing.JButton();
-        jLabel6 = new javax.swing.JLabel();
-        jLabel7 = new javax.swing.JLabel();
-        txtExperiencia = new javax.swing.JTextField();
-        txtEspecialidad = new javax.swing.JTextField();
-        chkEstado = new javax.swing.JCheckBox();
-        jLabel1 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
-        jLabel3 = new javax.swing.JLabel();
-        jLabel4 = new javax.swing.JLabel();
-        jLabel5 = new javax.swing.JLabel();
+        jScrollPane3 = new javax.swing.JScrollPane();
+        tblTecnicos = new javax.swing.JTable();
+        pnlInfoTecnicos = new javax.swing.JPanel();
+        lblCedula = new javax.swing.JLabel();
+        lblCorreo = new javax.swing.JLabel();
+        lblNombre = new javax.swing.JLabel();
+        lblTelefono = new javax.swing.JLabel();
+        lblEspecialidad = new javax.swing.JLabel();
         txtCedula = new javax.swing.JTextField();
         txtNombre = new javax.swing.JTextField();
-        txtCorreo = new javax.swing.JTextField();
         txtTelefono = new javax.swing.JTextField();
+        txtCorreo = new javax.swing.JTextField();
+        txtEspecialidad = new javax.swing.JTextField();
+        chkEstado = new javax.swing.JCheckBox();
+        pnlTecnicos = new javax.swing.JPanel();
+        btnLimpiar = new javax.swing.JButton();
         btnEditar = new javax.swing.JButton();
-        jScrollPane3 = new javax.swing.JScrollPane();
-        tablaTecnicos = new javax.swing.JTable();
+        btnGuardar = new javax.swing.JButton();
+        btnBuscar = new javax.swing.JButton();
+        btnVolver = new javax.swing.JButton();
+        btnEliminar = new javax.swing.JButton();
+        lblLogo = new javax.swing.JLabel();
+        lblTitulo = new javax.swing.JLabel();
+        lblOrdenesTecnicos = new javax.swing.JLabel();
 
         jTable1.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -75,168 +193,222 @@ public GestionTecnicos(String rol){
         ));
         jScrollPane1.setViewportView(jTable1);
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
-        btnGuardar.setText("GUARDAR");
-        btnGuardar.addActionListener(this::btnGuardarActionPerformed);
+        tblTecnicos.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
 
-        btnBuscar.setText("BUSCAR");
-        btnBuscar.addActionListener(this::btnBuscarActionPerformed);
+            },
+            new String [] {
+                "Cedula", "Nombre", "Telefono", "Correo", "Especialidad", "Estado"
+            }
+        ));
+        tblTecnicos.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblTecnicosMouseClicked(evt);
+            }
+        });
+        jScrollPane3.setViewportView(tblTecnicos);
 
-        btnLimpiar.setText("LIMPIAR");
-        btnLimpiar.addActionListener(this::btnLimpiarActionPerformed);
+        pnlInfoTecnicos.setBorder(javax.swing.BorderFactory.createTitledBorder("Gestion de Tecnicos"));
 
-        btnEliminar.setText("ELIMINAR");
-        btnEliminar.addActionListener(this::btnEliminarActionPerformed);
+        lblCedula.setText("CEDULA");
 
-        btnVolver.setText("VOLVER");
-        btnVolver.addActionListener(this::btnVolverActionPerformed);
+        lblCorreo.setText("CORREO");
 
-        jLabel6.setText("ESPECIALIDAD");
+        lblNombre.setText("NOMBRE");
 
-        jLabel7.setText("EXPERIENCIA");
+        lblTelefono.setText("TELEFONO");
+
+        lblEspecialidad.setText("ESPECIALIDAD");
+
+        txtCedula.addActionListener(this::txtCedulaActionPerformed);
 
         chkEstado.setText("Tecnico activo");
         chkEstado.addActionListener(this::chkEstadoActionPerformed);
 
-        jLabel1.setText("GESTION DE TECNICOS");
+        javax.swing.GroupLayout pnlInfoTecnicosLayout = new javax.swing.GroupLayout(pnlInfoTecnicos);
+        pnlInfoTecnicos.setLayout(pnlInfoTecnicosLayout);
+        pnlInfoTecnicosLayout.setHorizontalGroup(
+            pnlInfoTecnicosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlInfoTecnicosLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(pnlInfoTecnicosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(pnlInfoTecnicosLayout.createSequentialGroup()
+                        .addComponent(lblEspecialidad, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGroup(pnlInfoTecnicosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(pnlInfoTecnicosLayout.createSequentialGroup()
+                                .addGap(18, 18, 18)
+                                .addComponent(chkEstado))
+                            .addGroup(pnlInfoTecnicosLayout.createSequentialGroup()
+                                .addGap(24, 24, 24)
+                                .addComponent(txtEspecialidad))))
+                    .addGroup(pnlInfoTecnicosLayout.createSequentialGroup()
+                        .addGap(6, 6, 6)
+                        .addGroup(pnlInfoTecnicosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblTelefono, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(pnlInfoTecnicosLayout.createSequentialGroup()
+                                .addGap(6, 6, 6)
+                                .addComponent(lblCorreo, javax.swing.GroupLayout.PREFERRED_SIZE, 96, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(pnlInfoTecnicosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(txtCorreo)
+                            .addComponent(txtTelefono)))
+                    .addGroup(pnlInfoTecnicosLayout.createSequentialGroup()
+                        .addGap(0, 22, Short.MAX_VALUE)
+                        .addGroup(pnlInfoTecnicosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlInfoTecnicosLayout.createSequentialGroup()
+                                .addComponent(lblNombre, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(8, 8, 8))
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlInfoTecnicosLayout.createSequentialGroup()
+                                .addComponent(lblCedula, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)))
+                        .addGroup(pnlInfoTecnicosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(pnlInfoTecnicosLayout.createSequentialGroup()
+                                .addComponent(txtCedula, javax.swing.GroupLayout.PREFERRED_SIZE, 595, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(0, 7, Short.MAX_VALUE))
+                            .addComponent(txtNombre))))
+                .addGap(75, 75, 75))
+        );
+        pnlInfoTecnicosLayout.setVerticalGroup(
+            pnlInfoTecnicosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlInfoTecnicosLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(pnlInfoTecnicosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtCedula, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblCedula))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(pnlInfoTecnicosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblNombre)
+                    .addComponent(txtNombre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(pnlInfoTecnicosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblTelefono)
+                    .addComponent(txtTelefono, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(pnlInfoTecnicosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblCorreo)
+                    .addComponent(txtCorreo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(pnlInfoTecnicosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblEspecialidad)
+                    .addComponent(txtEspecialidad, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(chkEstado)
+                .addGap(80, 80, 80))
+        );
 
-        jLabel2.setText("CEDULA");
+        btnLimpiar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/limpiar.png"))); // NOI18N
+        btnLimpiar.setText("LIMPIAR");
+        btnLimpiar.addActionListener(this::btnLimpiarActionPerformed);
 
-        jLabel3.setText("NOMBRE");
-
-        jLabel4.setText("TELEFONO");
-
-        jLabel5.setText("CORREO");
-
-        txtCedula.addActionListener(this::txtCedulaActionPerformed);
-
+        btnEditar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/actualizar.png"))); // NOI18N
         btnEditar.setText("EDITAR");
         btnEditar.addActionListener(this::btnEditarActionPerformed);
 
-        tablaTecnicos.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null}
-            },
-            new String [] {
-                "Cedula", "Nombre", "Telefono", "Correo", "Especialidad", "Experiencia", "Estado"
-            }
-        ));
-        jScrollPane3.setViewportView(tablaTecnicos);
+        btnGuardar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/guardar.png"))); // NOI18N
+        btnGuardar.setText("GUARDAR");
+        btnGuardar.addActionListener(this::btnGuardarActionPerformed);
+
+        btnBuscar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/consultas.png"))); // NOI18N
+        btnBuscar.setText("BUSCAR");
+        btnBuscar.addActionListener(this::btnBuscarActionPerformed);
+
+        btnVolver.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/cerrar.png"))); // NOI18N
+        btnVolver.setText("VOLVER");
+        btnVolver.addActionListener(this::btnVolverActionPerformed);
+
+        btnEliminar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/eliminar.png"))); // NOI18N
+        btnEliminar.setText("ELIMINAR");
+        btnEliminar.addActionListener(this::btnEliminarActionPerformed);
+
+        javax.swing.GroupLayout pnlTecnicosLayout = new javax.swing.GroupLayout(pnlTecnicos);
+        pnlTecnicos.setLayout(pnlTecnicosLayout);
+        pnlTecnicosLayout.setHorizontalGroup(
+            pnlTecnicosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlTecnicosLayout.createSequentialGroup()
+                .addGap(100, 100, 100)
+                .addComponent(btnGuardar)
+                .addGap(18, 18, 18)
+                .addComponent(btnLimpiar)
+                .addGap(18, 18, 18)
+                .addComponent(btnEditar)
+                .addGap(18, 18, 18)
+                .addComponent(btnBuscar)
+                .addGap(18, 18, 18)
+                .addComponent(btnVolver)
+                .addGap(18, 18, 18)
+                .addComponent(btnEliminar)
+                .addContainerGap(25, Short.MAX_VALUE))
+        );
+        pnlTecnicosLayout.setVerticalGroup(
+            pnlTecnicosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlTecnicosLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(pnlTecnicosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnLimpiar)
+                    .addComponent(btnEditar)
+                    .addComponent(btnGuardar)
+                    .addComponent(btnBuscar)
+                    .addComponent(btnVolver)
+                    .addComponent(btnEliminar))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
+        lblLogo.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/logo_fourth_100x70.png"))); // NOI18N
+
+        lblTitulo.setText("TALLER AUTOMOTRIZ GRUPO FOURTH");
+
+        lblOrdenesTecnicos.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        lblOrdenesTecnicos.setText("ORDENES DE TECNICOS");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 536, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
+                        .addGap(270, 270, 270)
+                        .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 787, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(181, 181, 181)
+                        .addComponent(pnlTecnicos, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(259, 259, 259)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(0, 0, Short.MAX_VALUE)))
-                .addContainerGap())
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addGroup(layout.createSequentialGroup()
-                    .addContainerGap()
-                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addGroup(layout.createSequentialGroup()
-                                .addGap(140, 140, 140)
-                                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 175, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(layout.createSequentialGroup()
-                                .addGap(125, 125, 125)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                    .addComponent(txtTelefono, javax.swing.GroupLayout.PREFERRED_SIZE, 283, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
-                                        .addGap(1, 1, 1)
-                                        .addComponent(txtCorreo, javax.swing.GroupLayout.PREFERRED_SIZE, 282, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                            .addGroup(layout.createSequentialGroup()
+                                .addGap(24, 24, 24)
+                                .addComponent(lblLogo)
                                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 119, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(txtEspecialidad)
-                                    .addComponent(txtExperiencia)))
-                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                .addComponent(chkEstado)
-                                .addGap(47, 47, 47)))
-                        .addGroup(layout.createSequentialGroup()
-                            .addComponent(btnGuardar)
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                            .addComponent(btnLimpiar)
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                            .addComponent(btnEditar)
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                            .addComponent(btnBuscar)
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                            .addComponent(btnVolver)
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                            .addComponent(btnEliminar))
-                        .addGroup(layout.createSequentialGroup()
-                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGap(47, 47, 47)
-                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addComponent(txtNombre, javax.swing.GroupLayout.PREFERRED_SIZE, 283, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addComponent(txtCedula, javax.swing.GroupLayout.PREFERRED_SIZE, 283, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                                    .addGroup(layout.createSequentialGroup()
+                                        .addGap(173, 173, 173)
+                                        .addComponent(lblTitulo))
+                                    .addGroup(layout.createSequentialGroup()
+                                        .addGap(164, 164, 164)
+                                        .addComponent(lblOrdenesTecnicos, javax.swing.GroupLayout.PREFERRED_SIZE, 245, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                            .addComponent(pnlInfoTecnicos, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                .addContainerGap(326, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(112, 112, 112)
-                .addComponent(jLabel4)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jLabel5)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 143, Short.MAX_VALUE)
-                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 290, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(12, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addComponent(lblLogo, javax.swing.GroupLayout.PREFERRED_SIZE, 84, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(4, 4, 4))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addComponent(lblTitulo)
+                        .addGap(16, 16, 16)
+                        .addComponent(lblOrdenesTecnicos)
+                        .addGap(18, 18, 18)))
+                .addComponent(pnlInfoTecnicos, javax.swing.GroupLayout.PREFERRED_SIZE, 225, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(pnlTecnicos, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 234, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addGroup(layout.createSequentialGroup()
-                    .addGap(29, 29, 29)
-                    .addComponent(jLabel1)
-                    .addGap(9, 9, 9)
-                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(jLabel2)
-                        .addComponent(txtCedula, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(jLabel3)
-                        .addComponent(txtNombre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                    .addComponent(txtTelefono, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                    .addComponent(txtCorreo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addComponent(jLabel6)
-                        .addComponent(txtEspecialidad, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(txtExperiencia, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(jLabel7))
-                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                    .addComponent(chkEstado)
-                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(btnGuardar)
-                        .addComponent(btnLimpiar)
-                        .addComponent(btnVolver)
-                        .addComponent(btnEditar)
-                        .addComponent(btnBuscar)
-                        .addComponent(btnEliminar))
-                    .addContainerGap(324, Short.MAX_VALUE)))
         );
 
         pack();
@@ -244,157 +416,95 @@ public GestionTecnicos(String rol){
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
 
-if (txtCedula.getText().trim().isEmpty()
-        || txtNombre.getText().trim().isEmpty()
-        || txtTelefono.getText().trim().isEmpty()
-        || txtCorreo.getText().trim().isEmpty()
-        || txtEspecialidad.getText().trim().isEmpty()) {
-
-    JOptionPane.showMessageDialog(
-            this, "Debe completar todos los campos");
+      if (!validarCampos()) {
     return;
 }
 
-String cedula = txtCedula.getText().trim();
-String nombre = txtNombre.getText().trim();
-String telefono = txtTelefono.getText().trim();
-String correo = txtCorreo.getText().trim();
-String especialidad = txtEspecialidad.getText().trim();
+Mecanico mecanico = obtenerDesdeControles();
 
-if (!telefono.matches("[0-9]+")) {
-    JOptionPane.showMessageDialog(
-            this, "El teléfono debe contener solo números");
-    return;
-}
-
-if (!correo.contains("@")) {
-    JOptionPane.showMessageDialog(
-            this, "Ingrese un correo válido");
-    return;
-}
-
-for (Mecanico mecanico : listaTecnicos) {
-    if (mecanico.getCedula().equals(cedula)) {
-        JOptionPane.showMessageDialog(
-                this, "Ya existe un técnico con esa cédula");
+for (Mecanico m : listaTecnicos) {
+    if (m.getCedula().equals(mecanico.getCedula())) {
+        JOptionPane.showMessageDialog(this,
+                "Ya existe un técnico con esa cédula");
+        txtCedula.requestFocus();
         return;
     }
 }
 
-boolean estado = chkEstado.isSelected();
-
-Mecanico mecanico = new Mecanico();
-
-mecanico.setCedula(cedula);
-mecanico.setNombre(nombre);
-mecanico.setTelefono(telefono);
-mecanico.setCorreo(correo);
-mecanico.setEspecialidad(especialidad);
-mecanico.setEstado(estado);
-
 listaTecnicos.add(mecanico);
 
-DefaultTableModel modeloTabla =
-        (DefaultTableModel) tablaTecnicos.getModel();
+cargarTabla();
+limpiarFormulario();
 
-modeloTabla.addRow(new Object[]{
-    mecanico.getCedula(),
-    mecanico.getNombre(),
-    mecanico.getTelefono(),
-    mecanico.getCorreo(),
-    mecanico.getEspecialidad(),
-    "",
-    mecanico.isEstado() ? "Activo" : "Inactivo"
-});
-
-JOptionPane.showMessageDialog(
-        this, "Técnico guardado correctamente");
-
-     
+JOptionPane.showMessageDialog(this,
+        "Técnico guardado correctamente");
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
-
 String cedula = txtCedula.getText().trim();
 
 if (cedula.isEmpty()) {
-    JOptionPane.showMessageDialog(this, "Ingrese la cédula del técnico que desea buscar");
+    JOptionPane.showMessageDialog(this,
+            "Ingrese la cédula");
     return;
 }
 
-boolean encontrado = false;
+for (int i = 0; i < listaTecnicos.size(); i++) {
 
-for (Mecanico mecanico : listaTecnicos) {
+    Mecanico mecanico = listaTecnicos.get(i);
+
     if (mecanico.getCedula().equals(cedula)) {
 
+        tblTecnicos.setRowSelectionInterval(i, i);
+        filaSeleccionada = i;
+
+        txtCedula.setText(mecanico.getCedula());
         txtNombre.setText(mecanico.getNombre());
         txtTelefono.setText(mecanico.getTelefono());
         txtCorreo.setText(mecanico.getCorreo());
         txtEspecialidad.setText(mecanico.getEspecialidad());
         chkEstado.setSelected(mecanico.isEstado());
 
-        encontrado = true;
-        break;
+        return;
     }
 }
 
-if (encontrado == false) {
-    JOptionPane.showMessageDialog(this, "No se encontró un técnico con esa cédula");
-}
+JOptionPane.showMessageDialog(this,
+        "Técnico no encontrado");
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
-       
 
-    txtCedula.setText("");
-    txtNombre.setText("");
-    txtTelefono.setText("");
-    txtCorreo.setText("");
-    txtEspecialidad.setText("");
-    txtExperiencia.setText("");
-
-    chkEstado.setSelected(false);
-
-    tablaTecnicos.clearSelection();
-    txtCedula.requestFocusInWindow();
-
-
+        limpiarFormulario();
     }//GEN-LAST:event_btnLimpiarActionPerformed
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
-       
-    int fila = tablaTecnicos.getSelectedRow();
+if (filaSeleccionada < 0) {
+    JOptionPane.showMessageDialog(this,
+            "Seleccione un técnico para eliminar");
+    return;
+}
 
-    if (fila == -1) {
-        JOptionPane.showMessageDialog(this, "Seleccione un técnico de la tabla");
-        return;
-    }
+int respuesta = JOptionPane.showConfirmDialog(this,
+        "¿Desea eliminar el técnico?",
+        "Confirmar eliminación",
+        JOptionPane.YES_NO_OPTION);
 
-    int respuesta = JOptionPane.showConfirmDialog(
-            this,
-            "¿Está seguro de que desea eliminar este técnico?",
-            "Confirmar eliminación",
-            JOptionPane.YES_NO_OPTION
-    );
+if (respuesta != JOptionPane.YES_OPTION)
+    return;
 
-    if (respuesta == JOptionPane.YES_OPTION) {
-        listaTecnicos.remove(fila);
+    listaTecnicos.remove(filaSeleccionada);
 
-        DefaultTableModel modeloTabla =
-                (DefaultTableModel) tablaTecnicos.getModel();
+    cargarTabla();
+    limpiarFormulario();
 
-        modeloTabla.removeRow(fila);
-
-        JOptionPane.showMessageDialog(this, "Técnico eliminado correctamente");
-    }
+    JOptionPane.showMessageDialog(this,
+            "Técnico eliminado correctamente");
 
     }//GEN-LAST:event_btnEliminarActionPerformed
 
     private void btnVolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolverActionPerformed
-   
-MenuPrincipal menu = new MenuPrincipal(rol);
-menu.setVisible(true);
-this.dispose();
+dispose();
 
     }//GEN-LAST:event_btnVolverActionPerformed
 
@@ -407,60 +517,46 @@ this.dispose();
     }//GEN-LAST:event_txtCedulaActionPerformed
 
     private void btnEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarActionPerformed
-       
-int fila = tablaTecnicos.getSelectedRow();
 
-if (fila == -1) {
-    JOptionPane.showMessageDialog(this, "Seleccione un técnico de la tabla");
+if (filaSeleccionada < 0) {
+    JOptionPane.showMessageDialog(this,
+            "Seleccione un técnico para editar");
     return;
 }
 
-String cedula = txtCedula.getText().trim();
-String nombre = txtNombre.getText().trim();
-String telefono = txtTelefono.getText().trim();
-String correo = txtCorreo.getText().trim();
-String especialidad = txtEspecialidad.getText().trim();
-
-if (cedula.isEmpty() || nombre.isEmpty()
-        || telefono.isEmpty() || correo.isEmpty()
-        || especialidad.isEmpty()) {
-    JOptionPane.showMessageDialog(this, "Debe completar todos los campos");
+if (!validarCampos()) {
     return;
 }
 
-if (!telefono.matches("[0-9]+")) {
-    JOptionPane.showMessageDialog(this, "El teléfono debe contener solo números");
-    return;
-}
+Mecanico mecanico = obtenerDesdeControles();
 
-if (!correo.contains("@")) {
-    JOptionPane.showMessageDialog(this, "Ingrese un correo válido");
-    return;
-}
+mecanico.setCedula(listaTecnicos.get(filaSeleccionada).getCedula());
 
-Mecanico mecanico = listaTecnicos.get(fila);
+listaTecnicos.set(filaSeleccionada, mecanico);
 
-mecanico.setCedula(cedula);
-mecanico.setNombre(nombre);
-mecanico.setTelefono(telefono);
-mecanico.setCorreo(correo);
-mecanico.setEspecialidad(especialidad);
-mecanico.setEstado(chkEstado.isSelected());
+cargarTabla();
+limpiarFormulario();
 
-DefaultTableModel modeloTabla =
-        (DefaultTableModel) tablaTecnicos.getModel();
-
-modeloTabla.setValueAt(cedula, fila, 0);
-modeloTabla.setValueAt(nombre, fila, 1);
-modeloTabla.setValueAt(telefono, fila, 2);
-modeloTabla.setValueAt(correo, fila, 3);
-modeloTabla.setValueAt(especialidad, fila, 4);
-modeloTabla.setValueAt(
-        chkEstado.isSelected() ? "Activo" : "Inactivo", fila, 6);
-
-JOptionPane.showMessageDialog(this, "Técnico actualizado correctamente");
-
+JOptionPane.showMessageDialog(this,
+        "Técnico editado correctamente");
     }//GEN-LAST:event_btnEditarActionPerformed
+
+    private void tblTecnicosMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblTecnicosMouseClicked
+
+filaSeleccionada = tblTecnicos.getSelectedRow();
+
+if (filaSeleccionada < 0) return;
+Mecanico mecanico = listaTecnicos.get(filaSeleccionada);
+
+    txtCedula.setText(mecanico.getCedula());
+    txtNombre.setText(mecanico.getNombre());
+    txtTelefono.setText(mecanico.getTelefono());
+    txtCorreo.setText(mecanico.getCorreo());
+    txtEspecialidad.setText(mecanico.getEspecialidad());
+    chkEstado.setSelected(mecanico.isEstado());
+
+
+    }//GEN-LAST:event_tblTecnicosMouseClicked
 
     /**
      * @param args the command line arguments
@@ -495,23 +591,23 @@ JOptionPane.showMessageDialog(this, "Técnico actualizado correctamente");
     private javax.swing.JButton btnLimpiar;
     private javax.swing.JButton btnVolver;
     private javax.swing.JCheckBox chkEstado;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel7;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JTable jTable1;
-    private javax.swing.JTable tablaClientes;
-    private javax.swing.JTable tablaTecnicos;
+    private javax.swing.JLabel lblCedula;
+    private javax.swing.JLabel lblCorreo;
+    private javax.swing.JLabel lblEspecialidad;
+    private javax.swing.JLabel lblLogo;
+    private javax.swing.JLabel lblNombre;
+    private javax.swing.JLabel lblOrdenesTecnicos;
+    private javax.swing.JLabel lblTelefono;
+    private javax.swing.JLabel lblTitulo;
+    private javax.swing.JPanel pnlInfoTecnicos;
+    private javax.swing.JPanel pnlTecnicos;
+    private javax.swing.JTable tblTecnicos;
     private javax.swing.JTextField txtCedula;
     private javax.swing.JTextField txtCorreo;
     private javax.swing.JTextField txtEspecialidad;
-    private javax.swing.JTextField txtExperiencia;
     private javax.swing.JTextField txtNombre;
     private javax.swing.JTextField txtTelefono;
     // End of variables declaration//GEN-END:variables

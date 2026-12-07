@@ -22,7 +22,7 @@ public class MenuPrincipal extends javax.swing.JFrame {
     public MenuPrincipal(String rol){
         initComponents();
         this.rol = rol;
-        if(rol.equals("OPERATIVO")){
+        if("OPERATIVO".equals(rol)){
             btnTecnicos.setEnabled(false);
             btnPagos.setEnabled(false);
         }
@@ -62,9 +62,11 @@ public class MenuPrincipal extends javax.swing.JFrame {
 
         btnTecnicos.setText("TECNICOS");
         btnTecnicos.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        btnTecnicos.addActionListener(this::btnTecnicosActionPerformed);
 
         btnCitas.setText("CITAS");
         btnCitas.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        btnCitas.addActionListener(this::btnCitasActionPerformed);
 
         btnVehiculos.setText("VEHICULOS");
         btnVehiculos.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
@@ -72,6 +74,7 @@ public class MenuPrincipal extends javax.swing.JFrame {
 
         btnOrdenesdeTrabajo.setText("ORDENES DE SERVICIO");
         btnOrdenesdeTrabajo.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        btnOrdenesdeTrabajo.addActionListener(this::btnOrdenesdeTrabajoActionPerformed);
 
         btnServicios.setText("SERVICIOS");
         btnServicios.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
@@ -83,6 +86,7 @@ public class MenuPrincipal extends javax.swing.JFrame {
 
         btnPagos.setText("PAGOS");
         btnPagos.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        btnPagos.addActionListener(this::btnPagosActionPerformed);
 
         btnRepuestos.setText("REPUESTOS");
         btnRepuestos.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
@@ -158,25 +162,54 @@ public class MenuPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCerrarSesionActionPerformed
 
     private void btnClientesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClientesActionPerformed
-GestionClientes clientes = new GestionClientes(rol);
-clientes.setVisible(true);
-this.dispose();
+    GestionClientes ventanaClientes = new GestionClientes(rol);
+    ventanaClientes.setLocationRelativeTo(this);
+    ventanaClientes.setVisible(true);
     }//GEN-LAST:event_btnClientesActionPerformed
 
     private void btnRepuestosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRepuestosActionPerformed
-        // TODO add your handling code here:
+GestionRepuestos ventanaRepuestos = new GestionRepuestos(rol);
+ventanaRepuestos.setLocationRelativeTo(this);
+ventanaRepuestos.setVisible(true);
     }//GEN-LAST:event_btnRepuestosActionPerformed
 
     private void btnVehiculosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVehiculosActionPerformed
-GestionVehiculos ventana = new GestionVehiculos(rol);
-ventana.setVisible(true);
-this.dispose();
+GestionVehiculos ventanaVehiculos = new GestionVehiculos(rol);
+ventanaVehiculos.setLocationRelativeTo(this);
+ventanaVehiculos.setVisible(true);
     }//GEN-LAST:event_btnVehiculosActionPerformed
 
     private void btnServiciosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnServiciosActionPerformed
-        // TODO add your handling code here:
+ GestionServicios ventanaServicios = new GestionServicios(rol);
+ventanaServicios.setLocationRelativeTo(this);
+ventanaServicios.setVisible(true);
+
     }//GEN-LAST:event_btnServiciosActionPerformed
 
+    private void btnTecnicosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTecnicosActionPerformed
+GestionTecnicos ventanaTecnicos = new GestionTecnicos(rol);
+ventanaTecnicos.setLocationRelativeTo(this);
+ventanaTecnicos.setVisible(true);
+    }//GEN-LAST:event_btnTecnicosActionPerformed
+
+    private void btnCitasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCitasActionPerformed
+       GestionCitas ventanaCitas = new GestionCitas(rol);
+ventanaCitas.setLocationRelativeTo(this);
+ventanaCitas.setVisible(true);
+    }//GEN-LAST:event_btnCitasActionPerformed
+
+    private void btnOrdenesdeTrabajoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnOrdenesdeTrabajoActionPerformed
+   GestionOrdenesServicio ventanaOrdenes = new GestionOrdenesServicio(rol);
+ventanaOrdenes.setLocationRelativeTo(this);
+ventanaOrdenes.setVisible(true);
+    }//GEN-LAST:event_btnOrdenesdeTrabajoActionPerformed
+
+    private void btnPagosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPagosActionPerformed
+GestionPagos ventanaPagos = new GestionPagos(rol);
+ventanaPagos.setLocationRelativeTo(this);
+ventanaPagos.setVisible(true);
+//ventanaPagos.setVisible(true);    }//GEN-LAST:event_btnPagosActionPerformed
+}
     /**
      * @param args the command line arguments
      */
