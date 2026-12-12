@@ -1,7 +1,7 @@
 package modelo;
 
 
-public class Vehiculo {
+public class Vehiculo implements Resumible {
     
   private String placa;
   private String marca;
@@ -91,6 +91,7 @@ public class Vehiculo {
         this.propietario = propietario;
     }
 
+    @Override
     public void mostrarInformacion() {
 
         System.out.println("Placa: " + placa);
