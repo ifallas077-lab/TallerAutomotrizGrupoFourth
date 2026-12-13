@@ -1,6 +1,6 @@
 package modelo;
 
-public class OrdenServicio {
+public class OrdenServicio implements Resumible {
 
     private int codigo;
     private Cliente cliente;
@@ -141,6 +141,7 @@ public class OrdenServicio {
         }
     }
 
+    @Override
     public void mostrarInformacion() {
         System.out.println("Código: " + codigo);
         System.out.println("Cliente: " + cliente.getNombre());

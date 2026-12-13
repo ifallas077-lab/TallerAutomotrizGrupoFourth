@@ -1,7 +1,7 @@
 
 package modelo;
 
-public class Pago {
+public class Pago implements Resumible {
 
     private int codigo;
     private OrdenServicio orden;
@@ -70,6 +70,7 @@ public class Pago {
     }
 
 
+    @Override
     public void mostrarInformacion() {
 
         System.out.println("Código del pago: " + codigo);

@@ -8,7 +8,7 @@ package modelo;
  *
  * @author Danie
  */
-public abstract class Persona {
+public abstract class Persona implements Resumible {
 
     private String cedula;
     private String nombre;
@@ -55,6 +55,7 @@ public abstract class Persona {
         this.correo = correo;
     }
 
+    @Override
     public void mostrarInformacion() {
         System.out.println("Cédula: " + cedula);
         System.out.println("Nombre: " + nombre);
