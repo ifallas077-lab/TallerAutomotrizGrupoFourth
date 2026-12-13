@@ -8,6 +8,10 @@ import javax.swing.JOptionPane;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 import modelo.Pago;
+import dao.PagoDAO;
+import modelo.Usuario;
+import modelo.OrdenServicio;
+import java.util.ArrayList;
 /**
  *
  * @author crist
@@ -15,7 +19,12 @@ import modelo.Pago;
 public class GestionPagos extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(GestionPagos.class.getName());
+    
+    private PagoDAO pagoDAO = new PagoDAO();
 
+    private ArrayList<Usuario> usuarios = new ArrayList<>();
+
+    private int codigoSeleccionado = -1;
     /**
      * Creates new form GestionPagos
      */
@@ -24,6 +33,7 @@ public GestionPagos() {
     setLocationRelativeTo(null);
     configurarTabla();
     configurarCombos();
+    cargarTabla();
     limpiarFormulario();
 }
 public GestionPagos(String rol) {
@@ -35,6 +45,28 @@ private void configurarTabla() {
     tblPagos.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 }
 
+    private void cargarTabla() {
+
+        DefaultTableModel modelo
+                = (DefaultTableModel) tblPagos.getModel();
+
+        modelo.setRowCount(0);
+
+        ArrayList<Pago> lista = pagoDAO.listar();
+
+        for (Pago pago : lista) {
+
+            modelo.addRow(new Object[]{
+                pago.getCodigo(),
+                pago.getOrden().getCodigo(),
+                pago.getFecha(),
+                pago.getMonto(),
+                pago.getMetodoPago(),
+                pago.getUsuarioRegistro().getNombreUsuario()
+            });
+        }
+    }
+
 private void limpiarFormulario() {
     txtCodigo.setText("");
     txtOrdenServicio.setText("");
@@ -45,6 +77,8 @@ private void limpiarFormulario() {
     tblPagos.clearSelection();
     filaSeleccionada = -1;
     txtCodigo.requestFocus();
+    codigoSeleccionado = -1;
+    tblPagos.clearSelection();
 }
 private boolean validarCampos() {
     if (txtCodigo.getText().trim().isEmpty()) {
@@ -93,15 +127,50 @@ private boolean validarCampos() {
 
     return true;
 }
+    private Pago obtenerPago() {
+
+        int codigo = Integer.parseInt(txtCodigo.getText().trim());
+
+        int codigoOrden = Integer.parseInt(
+                txtOrdenServicio.getText().trim());
+
+        String fecha = txtFechaPago.getText().trim();
+
+        double monto = Double.parseDouble(
+                txtMonto.getText().trim());
+
+        String metodo = cmbMetodoPago.getSelectedItem().toString();
+
+        Usuario usuario = usuarios.get(
+                cmbUsuarioRegistro.getSelectedIndex());
+
+        OrdenServicio orden = new OrdenServicio(
+                codigoOrden, null, null, null, "", "", "", 0);
+
+        Pago pago = new Pago(
+                codigo, orden, fecha, monto, metodo, usuario);
+
+        return pago;
+    }
 
 private void configurarCombos() {
+
     cmbMetodoPago.removeAllItems();
+
     cmbMetodoPago.addItem("Efectivo");
     cmbMetodoPago.addItem("Tarjeta");
     cmbMetodoPago.addItem("SINPE Móvil");
     cmbMetodoPago.addItem("Transferencia");
 
     cmbUsuarioRegistro.removeAllItems();
+
+    usuarios = pagoDAO.listarUsuarios();
+
+    for (Usuario usuario : usuarios) {
+
+        cmbUsuarioRegistro.addItem(usuario.getNombreUsuario());
+
+    }
 }
 
     
@@ -361,15 +430,24 @@ private int filaSeleccionada = -1;
     }// </editor-fold>//GEN-END:initComponents
 
     private void tblPagosMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblPagosMouseClicked
-  int vista = tblPagos.getSelectedRow();
+  int fila = tblPagos.getSelectedRow();
 
-    if (vista < 0) {
-        return;
-    }
+        if (fila >= 0) {
 
-    filaSeleccionada = tblPagos.convertRowIndexToModel(vista);
+            codigoSeleccionado = Integer.parseInt(
+                    tblPagos.getValueAt(fila, 0).toString());
 
-      
+            txtCodigo.setText(tblPagos.getValueAt(fila, 0).toString());
+            txtOrdenServicio.setText(tblPagos.getValueAt(fila, 1).toString());
+            txtFechaPago.setText(tblPagos.getValueAt(fila, 2).toString());
+            txtMonto.setText(tblPagos.getValueAt(fila, 3).toString());
+
+            cmbMetodoPago.setSelectedItem(
+                    tblPagos.getValueAt(fila, 4).toString());
+
+            cmbUsuarioRegistro.setSelectedItem(
+                    tblPagos.getValueAt(fila, 5).toString());
+        } 
     }//GEN-LAST:event_tblPagosMouseClicked
 
     private void txtCodigoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtCodigoActionPerformed
@@ -382,31 +460,115 @@ private int filaSeleccionada = -1;
     }//GEN-LAST:event_btnLimpiarActionPerformed
 
     private void btnEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarActionPerformed
-         if (filaSeleccionada < 0) {
-        JOptionPane.showMessageDialog(this,
-                "Seleccione un pago de la tabla.");
-        return;
-    }
+         if (codigoSeleccionado == -1) {
 
-    if (!validarCampos()) {
-        return;
-    }
+            JOptionPane.showMessageDialog(this,
+                    "Debe seleccionar un pago");
+
+        } else if (validarCampos()) {
+
+            Pago pago = obtenerPago();
+
+            if (pago.getMonto() > 0) {
+
+                if (pagoDAO.actualizar(codigoSeleccionado, pago)) {
+
+                    JOptionPane.showMessageDialog(this,
+                            "Pago actualizado correctamente");
+
+                    cargarTabla();
+                    limpiarFormulario();
+
+                } else {
+
+                    JOptionPane.showMessageDialog(this,
+                            "No se pudo actualizar el pago");
+                }
+
+            } else {
+
+                JOptionPane.showMessageDialog(this,
+                        "El monto debe ser mayor a cero");
+            }
+        }
     }//GEN-LAST:event_btnEditarActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
- if (!validarCampos()) {
-        return;
- }
+        if (validarCampos()) {
+
+            Pago pago = obtenerPago();
+
+            if (pago.getMonto() > 0) {
+
+                if (pagoDAO.insertar(pago)) {
+
+                    JOptionPane.showMessageDialog(this,
+                            "Pago guardado correctamente");
+
+                    cargarTabla();
+                    limpiarFormulario();
+
+                } else {
+
+                    JOptionPane.showMessageDialog(this,
+                            "No se pudo guardar el pago");
+                }
+
+            } else {
+
+                JOptionPane.showMessageDialog(this,
+                        "El monto debe ser mayor a cero");
+            }
+        }
 
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
- if (txtCodigo.getText().trim().isEmpty()) {
-        JOptionPane.showMessageDialog(this,
-                "Ingrese el código del pago.");
-        txtCodigo.requestFocus();
-        return;
-    }        
+        if (txtCodigo.getText().trim().isEmpty()) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Ingrese el codigo del pago");
+
+        } else {
+
+            try {
+
+                int codigo = Integer.parseInt(txtCodigo.getText().trim());
+
+                Pago pago = pagoDAO.buscar(codigo);
+
+                if (pago != null) {
+
+                    codigoSeleccionado = pago.getCodigo();
+
+                    txtCodigo.setText(String.valueOf(pago.getCodigo()));
+
+                    txtOrdenServicio.setText(
+                            String.valueOf(pago.getOrden().getCodigo()));
+
+                    txtFechaPago.setText(pago.getFecha());
+
+                    txtMonto.setText(String.valueOf(pago.getMonto()));
+
+                    cmbMetodoPago.setSelectedItem(pago.getMetodoPago());
+
+                    cmbUsuarioRegistro.setSelectedItem(
+                            pago.getUsuarioRegistro().getNombreUsuario());
+
+                } else {
+
+                    codigoSeleccionado = -1;
+
+                    JOptionPane.showMessageDialog(this,
+                            "Pago no encontrado");
+                }
+
+            } catch (NumberFormatException ex) {
+
+                JOptionPane.showMessageDialog(this,
+                        "Ingrese un codigo numerico");
+            }
+        }     
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnVolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolverActionPerformed
@@ -414,20 +576,35 @@ private int filaSeleccionada = -1;
     }//GEN-LAST:event_btnVolverActionPerformed
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
- if (filaSeleccionada < 0) {
-        JOptionPane.showMessageDialog(this,
-                "Seleccione un pago de la tabla.");
-        return;
-    }
+        if (codigoSeleccionado == -1) {
 
-    int respuesta = JOptionPane.showConfirmDialog(this,
-            "¿Desea eliminar el pago seleccionado?",
-            "Confirmar eliminación",
-            JOptionPane.YES_NO_OPTION);
+            JOptionPane.showMessageDialog(this,
+                    "Debe seleccionar un pago");
 
-    if (respuesta != JOptionPane.YES_OPTION) {
-        return;
-    }        
+        } else {
+
+            int respuesta = JOptionPane.showConfirmDialog(this,
+                    "¿Desea eliminar el pago?",
+                    "Eliminar pago",
+                    JOptionPane.YES_NO_OPTION);
+
+            if (respuesta == JOptionPane.YES_OPTION) {
+
+                if (pagoDAO.eliminar(codigoSeleccionado)) {
+
+                    JOptionPane.showMessageDialog(this,
+                            "Pago eliminado correctamente");
+
+                    cargarTabla();
+                    limpiarFormulario();
+
+                } else {
+
+                    JOptionPane.showMessageDialog(this,
+                            "No se pudo eliminar el pago");
+                }
+            }
+        } 
     }//GEN-LAST:event_btnEliminarActionPerformed
 
     private void cmbMetodoPagoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbMetodoPagoActionPerformed

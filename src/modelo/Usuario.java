@@ -17,6 +17,10 @@ public class Usuario {
         this.activo = activo;
     }
   
+    public int getId() {
+        return id;
+    }
+    
     public String getNombreUsuario() {
         return nombreUsuario;
     }
