@@ -110,32 +110,44 @@ private void limpiarFormulario() {
 
 private boolean validarCampos() {
 
-    if (txtIdentificacion.getText().trim().isEmpty()) {
-        JOptionPane.showMessageDialog(this, "Ingrese el cliente");
+    if (!txtIdentificacion.getText().trim().matches("[0-9]+")) {
+        JOptionPane.showMessageDialog(this,
+                "La identificación debe contener solo números.");
         txtIdentificacion.requestFocus();
         return false;
     }
 
-    if (txtPlaca.getText().trim().isEmpty()) {
-        JOptionPane.showMessageDialog(this, "Ingrese el vehículo");
+    if (!txtPlaca.getText().trim().matches("[A-Za-z0-9]+")) {
+        JOptionPane.showMessageDialog(this,
+                "La placa debe contener solo letras y números.");
         txtPlaca.requestFocus();
         return false;
     }
 
-    if (txtFecha.getText().trim().isEmpty()) {
-        JOptionPane.showMessageDialog(this, "Ingrese la fecha");
+    try {
+        java.time.LocalDate.parse(txtFecha.getText().trim());
+
+    } catch (java.time.format.DateTimeParseException e) {
+        JOptionPane.showMessageDialog(this,
+                "Ingrese una fecha válida en formato yyyy-MM-dd.");
         txtFecha.requestFocus();
         return false;
     }
 
-    if (txtHora.getText().trim().isEmpty()) {
-        JOptionPane.showMessageDialog(this, "Ingrese la hora");
+    if (!txtHora.getText().trim().matches(
+            "([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?")) {
+
+        JOptionPane.showMessageDialog(this,
+                "Ingrese una hora válida en formato HH:mm.");
         txtHora.requestFocus();
         return false;
     }
 
-    if (txtMotivo.getText().trim().isEmpty()) {
-        JOptionPane.showMessageDialog(this, "Ingrese el motivo");
+    if (!txtMotivo.getText().trim().matches(
+            "[\\p{L}0-9 ,.;:()/-]+")) {
+
+        JOptionPane.showMessageDialog(this,
+                "Ingrese un motivo válido.");
         txtMotivo.requestFocus();
         return false;
     }

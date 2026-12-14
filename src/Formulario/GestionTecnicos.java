@@ -83,48 +83,47 @@ private void configurarTabla() {
 
     private boolean validarCampos() {
 
-        if (txtCedula.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Ingrese la cédula del técnico.");
-            txtCedula.requestFocus();
-            return false;
-        }
-
-        if (txtNombre.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Ingrese el nombre del técnico.");
-            txtNombre.requestFocus();
-            return false;
-        }
-
-        if (txtTelefono.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Ingrese el teléfono del técnico.");
-            txtTelefono.requestFocus();
-            return false;
-        }
-
-        if (txtCorreo.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Ingrese el correo del técnico.");
-            txtCorreo.requestFocus();
-            return false;
-        }
-
-        if (txtEspecialidad.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Ingrese la especialidad del técnico.");
-            txtEspecialidad.requestFocus();
-            return false;
-        }
-if (!txtTelefono.getText().trim().matches("[0-9]+")) {
-    JOptionPane.showMessageDialog(this, "Ingrese solo números");
-    txtTelefono.requestFocus();
-    return false;
-}
-
-if (!txtCorreo.getText().trim().contains("@")) {
-    JOptionPane.showMessageDialog(this, "Ingrese un correo válido");
-    txtCorreo.requestFocus();
-    return false;
-}
-        return true;
+    if (!txtCedula.getText().trim().matches("[0-9]+")) {
+        JOptionPane.showMessageDialog(this,
+                "La cédula debe contener solo números.");
+        txtCedula.requestFocus();
+        return false;
     }
+
+    if (!txtNombre.getText().trim().matches("[\\p{L} ]+")) {
+        JOptionPane.showMessageDialog(this,
+                "El nombre debe contener solo letras.");
+        txtNombre.requestFocus();
+        return false;
+    }
+
+    if (!txtTelefono.getText().trim().matches("[0-9]{8}")) {
+        JOptionPane.showMessageDialog(this,
+                "El teléfono debe contener 8 números.");
+        txtTelefono.requestFocus();
+        return false;
+    }
+
+    if (!txtCorreo.getText().trim().matches(
+            "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}")) {
+
+        JOptionPane.showMessageDialog(this,
+                "Ingrese un correo válido.");
+        txtCorreo.requestFocus();
+        return false;
+    }
+
+    if (!txtEspecialidad.getText().trim().matches(
+            "[\\p{L}0-9 .-]+")) {
+
+        JOptionPane.showMessageDialog(this,
+                "Ingrese una especialidad válida.");
+        txtEspecialidad.requestFocus();
+        return false;
+    }
+
+    return true;
+}
 
     private void limpiarFormulario() {
         txtCedula.setText("");
