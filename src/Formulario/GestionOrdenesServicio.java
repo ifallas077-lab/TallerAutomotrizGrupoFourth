@@ -3,6 +3,13 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package Formulario;
+import dao.ClienteDAO;
+import dao.MecanicoDAO;
+import dao.OrdenServicioDAO;
+import dao.RepuestoDAO;
+import dao.ServicioDAO;
+import dao.VehiculoDAO;
+import java.util.ArrayList;
 import javax.swing.JOptionPane;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
@@ -399,6 +406,20 @@ private String rol;
 private int filaSeleccionada = -1;
 private OrdenServicio ordenActual;
 
+private final OrdenServicioDAO ordenDAO = new OrdenServicioDAO();
+private final ClienteDAO clienteDAO = new ClienteDAO();
+private final VehiculoDAO vehiculoDAO = new VehiculoDAO();
+private final MecanicoDAO mecanicoDAO = new MecanicoDAO();
+private final ServicioDAO servicioDAO = new ServicioDAO();
+private final RepuestoDAO repuestoDAO = new RepuestoDAO();
+
+private ArrayList<OrdenServicio> listaOrdenes = new ArrayList<>();
+private ArrayList<Cliente> listaClientes = new ArrayList<>();
+private ArrayList<Vehiculo> listaVehiculos = new ArrayList<>();
+private ArrayList<Mecanico> listaMecanicos = new ArrayList<>();
+private ArrayList<Servicio> listaServicios = new ArrayList<>();
+private ArrayList<Repuesto> listaRepuestos = new ArrayList<>();
+
 
 
 
@@ -406,6 +427,8 @@ public GestionOrdenesServicio() {
     initComponents();
     setLocationRelativeTo(null);
     configurarTabla();
+    configurarCombos();
+    cargarTabla();
     limpiarFormulario();
     txtTotal.setEditable(false);
 }
@@ -465,11 +488,62 @@ private boolean validarCampos() {
 
 private OrdenServicio obtenerDesdeControles() {
     ordenActual.setCodigo(Integer.parseInt(txtCodigo.getText().trim()));
+    ordenActual.setCliente(listaClientes.get(cmbCliente.getSelectedIndex()));
+    ordenActual.setVehiculo(listaVehiculos.get(cmbVehiculo.getSelectedIndex()));
+    ordenActual.setMecanico(listaMecanicos.get(cmbMecanico.getSelectedIndex()));
     ordenActual.setFechaRecepcion(txtFechaRecepcion.getText().trim());
     ordenActual.setObservaciones(txtObservaciones.getText().trim());
     ordenActual.setEstado((String) cmbEstado.getSelectedItem());
-
     return ordenActual;
+}
+
+private void cargarTabla() {
+    DefaultTableModel modelo = (DefaultTableModel) tblInfoServicios.getModel();
+    modelo.setRowCount(0);
+
+    listaOrdenes = ordenDAO.listar();
+
+    for (OrdenServicio orden : listaOrdenes) {
+        modelo.addRow(new Object[]{
+            orden.getCodigo(),
+            orden.getCliente().getNombre(),
+            orden.getVehiculo().getPlaca(),
+            orden.getMecanico().getNombre(),
+            orden.getFechaRecepcion(),
+            orden.getEstado(),
+            orden.getTotal()
+        });
+    }
+}
+
+private void mostrarOrden(OrdenServicio orden) {
+    ordenActual = orden;
+    txtCodigo.setText(String.valueOf(orden.getCodigo()));
+    txtFechaRecepcion.setText(orden.getFechaRecepcion());
+    txtObservaciones.setText(orden.getObservaciones());
+    txtTotal.setText(String.valueOf(orden.getTotal()));
+    cmbEstado.setSelectedItem(orden.getEstado());
+
+    cmbCliente.setSelectedIndex(-1);
+    for (int i = 0; i < listaClientes.size(); i++) {
+        if (listaClientes.get(i).getCedula().equals(orden.getCliente().getCedula())) {
+            cmbCliente.setSelectedIndex(i);
+        }
+    }
+
+    cmbVehiculo.setSelectedIndex(-1);
+    for (int i = 0; i < listaVehiculos.size(); i++) {
+        if (listaVehiculos.get(i).getPlaca().equals(orden.getVehiculo().getPlaca())) {
+            cmbVehiculo.setSelectedIndex(i);
+        }
+    }
+
+    cmbMecanico.setSelectedIndex(-1);
+    for (int i = 0; i < listaMecanicos.size(); i++) {
+        if (listaMecanicos.get(i).getCedula().equals(orden.getMecanico().getCedula())) {
+            cmbMecanico.setSelectedIndex(i);
+        }
+    }
 }
 
 private void configurarCombos() {
@@ -479,6 +553,34 @@ private void configurarCombos() {
     cmbDServicio.removeAllItems();
     cmbRepuesto.removeAllItems();
     cmbEstado.removeAllItems();
+
+    listaClientes = clienteDAO.listar();
+    for (Cliente cliente : listaClientes) {
+        cmbCliente.addItem(cliente.getCedula() + " - " + cliente.getNombre());
+    }
+
+    listaVehiculos = vehiculoDAO.listar();
+    for (Vehiculo vehiculo : listaVehiculos) {
+        cmbVehiculo.addItem(vehiculo.getPlaca() + " - "
+                + vehiculo.getMarca() + " " + vehiculo.getModelo());
+    }
+
+    listaMecanicos = mecanicoDAO.listar();
+    for (Mecanico mecanico : listaMecanicos) {
+        cmbMecanico.addItem(mecanico.getCedula() + " - " + mecanico.getNombre());
+    }
+
+    listaServicios = servicioDAO.listar();
+    for (Servicio servicio : listaServicios) {
+        cmbDServicio.addItem(servicio.getCodigo() + " - " + servicio.getNombre()
+                + " (₡" + servicio.getPrecio() + ")");
+    }
+
+    listaRepuestos = repuestoDAO.listar();
+    for (Repuesto repuesto : listaRepuestos) {
+        cmbRepuesto.addItem(repuesto.getCodigo() + " - " + repuesto.getNombre()
+                + " (₡" + repuesto.getPrecio() + ")");
+    }
 
     cmbEstado.addItem("Pendiente");
     cmbEstado.addItem("En proceso");
@@ -492,11 +594,28 @@ private void configurarCombos() {
     }//GEN-LAST:event_txtObservacionesActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
-if (!validarCampos()) {
-    return;
-}
-OrdenServicio orden = obtenerDesdeControles();  
+        if (!validarCampos()) {
+            return;
+        }
 
+        OrdenServicio orden = obtenerDesdeControles();
+
+        if (ordenDAO.existe(orden.getCodigo())) {
+            JOptionPane.showMessageDialog(this,
+                    "Ya existe una orden con ese código.");
+            txtCodigo.requestFocus();
+            return;
+        }
+
+        if (ordenDAO.insertar(orden)) {
+            cargarTabla();
+            limpiarFormulario();
+            JOptionPane.showMessageDialog(this,
+                    "Orden guardada correctamente.");
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo guardar la orden en la base de datos.");
+        }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
@@ -505,34 +624,59 @@ OrdenServicio orden = obtenerDesdeControles();
     }//GEN-LAST:event_btnLimpiarActionPerformed
 
     private void btnEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarActionPerformed
-if (filaSeleccionada < 0) {
-    JOptionPane.showMessageDialog(this,
-            "Seleccione una orden de la tabla.");
-    return;
-}
+        if (filaSeleccionada < 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione una orden de la tabla.");
+            return;
+        }
 
-if (!validarCampos()) {
-    return;
-}
-OrdenServicio orden = obtenerDesdeControles();
-    
+        if (!validarCampos()) {
+            return;
+        }
+
+        int codigoOriginal = listaOrdenes.get(filaSeleccionada).getCodigo();
+        OrdenServicio orden = obtenerDesdeControles();
+
+        if (ordenDAO.actualizar(codigoOriginal, orden)) {
+            cargarTabla();
+            limpiarFormulario();
+            JOptionPane.showMessageDialog(this,
+                    "Orden actualizada correctamente.");
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo actualizar la orden en la base de datos.");
+        }
     }//GEN-LAST:event_btnEditarActionPerformed
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
-if (txtCodigo.getText().trim().isEmpty()) {
-    JOptionPane.showMessageDialog(this,
-            "Ingrese el código de la orden.");
-    txtCodigo.requestFocus();
-    return;
-    }
-    try {
-    Integer.parseInt(txtCodigo.getText().trim());
-} catch (NumberFormatException e) {
-    JOptionPane.showMessageDialog(this,
-            "El código debe ser numérico.");
-    return;
-}
-  
+        if (txtCodigo.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Ingrese el código de la orden.");
+            txtCodigo.requestFocus();
+            return;
+        }
+
+        int codigo;
+
+        try {
+            codigo = Integer.parseInt(txtCodigo.getText().trim());
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this,
+                    "El código debe ser numérico.");
+            return;
+        }
+
+        for (int i = 0; i < listaOrdenes.size(); i++) {
+            if (listaOrdenes.get(i).getCodigo() == codigo) {
+                tblInfoServicios.setRowSelectionInterval(i, i);
+                filaSeleccionada = i;
+                mostrarOrden(ordenDAO.buscar(codigo));
+                return;
+            }
+        }
+
+        JOptionPane.showMessageDialog(this,
+                "No se encontró una orden con ese código.");
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnVolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolverActionPerformed
@@ -541,29 +685,47 @@ if (txtCodigo.getText().trim().isEmpty()) {
     }//GEN-LAST:event_btnVolverActionPerformed
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
-if (filaSeleccionada < 0) {
-    JOptionPane.showMessageDialog(this,
-            "Seleccione una orden de la tabla.");
-    return;
-}
+        if (filaSeleccionada < 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione una orden de la tabla.");
+            return;
+        }
 
-int respuesta = JOptionPane.showConfirmDialog(this,
-        "¿Desea eliminar la orden seleccionada?",
-        "Confirmar eliminación",
-        JOptionPane.YES_NO_OPTION);
+        int respuesta = JOptionPane.showConfirmDialog(this,
+                "¿Desea eliminar la orden seleccionada?",
+                "Confirmar eliminación",
+                JOptionPane.YES_NO_OPTION);
 
-if (respuesta != JOptionPane.YES_OPTION) {
-    return;
-}
+        if (respuesta != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        int codigo = listaOrdenes.get(filaSeleccionada).getCodigo();
+
+        if (ordenDAO.eliminar(codigo)) {
+            cargarTabla();
+            limpiarFormulario();
+            JOptionPane.showMessageDialog(this,
+                    "Orden eliminada correctamente.");
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo eliminar la orden. "
+                    + "Puede tener pagos registrados.");
+        }
     }//GEN-LAST:event_btnEliminarActionPerformed
 
     private void tblInfoServiciosMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblInfoServiciosMouseClicked
-       filaSeleccionada = tblInfoServicios.getSelectedRow();
+        filaSeleccionada = tblInfoServicios.getSelectedRow();
 
-    if (filaSeleccionada < 0) {
-        return;
-    }
+        if (filaSeleccionada < 0) {
+            return;
+        }
 
+        OrdenServicio orden = ordenDAO.buscar(listaOrdenes.get(filaSeleccionada).getCodigo());
+
+        if (orden != null) {
+            mostrarOrden(orden);
+        }
     }//GEN-LAST:event_tblInfoServiciosMouseClicked
 
     private void txtFechaRecepcionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtFechaRecepcionActionPerformed
@@ -575,19 +737,48 @@ if (respuesta != JOptionPane.YES_OPTION) {
     }//GEN-LAST:event_txtCodigoActionPerformed
 
     private void btnAgregarServicioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAgregarServicioActionPerformed
-if (cmbDServicio.getSelectedIndex() < 0) {
-    JOptionPane.showMessageDialog(this,
-            "Seleccione un servicio.");
-    return;
-}
+        if (cmbDServicio.getSelectedIndex() < 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione un servicio.");
+            return;
+        }
+
+        Servicio servicio = listaServicios.get(cmbDServicio.getSelectedIndex());
+
+        for (Servicio s : ordenActual.getServicios()) {
+            if (s != null && s.getCodigo() == servicio.getCodigo()) {
+                JOptionPane.showMessageDialog(this,
+                        "Ese servicio ya está en la orden.");
+                return;
+            }
+        }
+
+        if (ordenActual.getServicios()[ordenActual.getServicios().length - 1] != null) {
+            JOptionPane.showMessageDialog(this,
+                    "La orden ya tiene el máximo de servicios.");
+            return;
+        }
+
+        ordenActual.agregarServicio(servicio);
+        txtTotal.setText(String.valueOf(ordenActual.getTotal()));
     }//GEN-LAST:event_btnAgregarServicioActionPerformed
 
     private void btnAgregarRepuestoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAgregarRepuestoActionPerformed
-if (cmbRepuesto.getSelectedIndex() < 0) {
-    JOptionPane.showMessageDialog(this,
-            "Seleccione un repuesto.");
-    return;
-}    }//GEN-LAST:event_btnAgregarRepuestoActionPerformed
+        if (cmbRepuesto.getSelectedIndex() < 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione un repuesto.");
+            return;
+        }
+
+        if (ordenActual.getRepuestos()[ordenActual.getRepuestos().length - 1] != null) {
+            JOptionPane.showMessageDialog(this,
+                    "La orden ya tiene el máximo de repuestos.");
+            return;
+        }
+
+        ordenActual.agregarRepuesto(listaRepuestos.get(cmbRepuesto.getSelectedIndex()));
+        txtTotal.setText(String.valueOf(ordenActual.getTotal()));
+    }//GEN-LAST:event_btnAgregarRepuestoActionPerformed
 
     private void txtTotalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtTotalActionPerformed
         // TODO add your handling code here:

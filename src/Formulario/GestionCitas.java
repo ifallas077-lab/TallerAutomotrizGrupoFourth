@@ -3,6 +3,9 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package Formulario;
+import dao.CitaDAO;
+import dao.ClienteDAO;
+import dao.VehiculoDAO;
 import modelo.Citas;
 import modelo.Cliente;
 import modelo.Vehiculo;
@@ -19,6 +22,34 @@ public class GestionCitas extends javax.swing.JFrame {
 private ArrayList<Citas> listaCitas = new ArrayList<>();
 private int filaSeleccionada = -1;
 private int contadorCodigo = 1;
+private final CitaDAO citaDAO = new CitaDAO();
+private final ClienteDAO clienteDAO = new ClienteDAO();
+private final VehiculoDAO vehiculoDAO = new VehiculoDAO();
+
+// La BD guarda el estado como texto (Programada, Confirmada, Pendiente...).
+// En la pantalla el check "Activo" significa que la cita no está cancelada.
+private boolean estaActiva(Citas cita) {
+    return !"Cancelada".equals(cita.getEstado())
+            && !"Inactiva".equals(cita.getEstado());
+}
+
+private boolean validarClienteYVehiculo() {
+    if (!clienteDAO.existe(txtIdentificacion.getText().trim())) {
+        JOptionPane.showMessageDialog(this,
+                "No existe un cliente con esa identificación");
+        txtIdentificacion.requestFocus();
+        return false;
+    }
+
+    if (!vehiculoDAO.existe(txtPlaca.getText().trim())) {
+        JOptionPane.showMessageDialog(this,
+                "No existe un vehículo con esa placa");
+        txtPlaca.requestFocus();
+        return false;
+    }
+
+    return true;
+}
 
 private void configurarTabla() {
 
@@ -45,6 +76,8 @@ private void cargarTabla() {
             (DefaultTableModel) tblCitas.getModel();
 
     modelo.setRowCount(0);
+
+    listaCitas = citaDAO.listar();
 
     for (Citas cita : listaCitas) {
 
@@ -124,7 +157,7 @@ private Citas obtenerDesdeControles() {
             txtFecha.getText().trim(),
             txtHora.getText().trim(),
             txtMotivo.getText().trim(),
-            chkActivo.isSelected() ? "Activa" : "Inactiva",
+            chkActivo.isSelected() ? "Programada" : "Cancelada",
             cliente,
             vehiculo,
             null
@@ -392,79 +425,101 @@ private Citas obtenerDesdeControles() {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
-if (!validarCampos()) {
-    return;
-}
+        if (!validarCampos()) {
+            return;
+        }
 
-Citas cita = obtenerDesdeControles();
+        if (!validarClienteYVehiculo()) {
+            return;
+        }
 
-listaCitas.add(cita);
+        contadorCodigo = citaDAO.siguienteCodigo();
 
-contadorCodigo++;
+        if (contadorCodigo < 0) {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo conectar con la base de datos");
+            return;
+        }
 
-cargarTabla();
+        Citas cita = obtenerDesdeControles();
 
-limpiarFormulario();
-
-JOptionPane.showMessageDialog(this,
-        "Cita guardada correctamente");
+        if (citaDAO.insertar(cita)) {
+            cargarTabla();
+            limpiarFormulario();
+            JOptionPane.showMessageDialog(this,
+                    "Cita guardada correctamente");
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo guardar la cita en la base de datos");
+        }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void btnEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarActionPerformed
         if (filaSeleccionada == -1) {
-    JOptionPane.showMessageDialog(this,
-            "Seleccione una cita para editar");
-    return;
-}
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione una cita para editar");
+            return;
+        }
 
-if (!validarCampos()) {
-    return;
-}
+        if (!validarCampos()) {
+            return;
+        }
 
-Citas cita = obtenerDesdeControles();
+        if (!validarClienteYVehiculo()) {
+            return;
+        }
 
-cita.setCodigo(listaCitas.get(filaSeleccionada).getCodigo());
+        Citas original = listaCitas.get(filaSeleccionada);
+        Citas cita = obtenerDesdeControles();
+        cita.setCodigo(original.getCodigo());
+        cita.setUsuarioRegistro(original.getUsuarioRegistro());
 
-listaCitas.set(filaSeleccionada, cita);
+        // Si sigue activa se conserva el estado que tenía (Confirmada, Pendiente...)
+        if (chkActivo.isSelected() && estaActiva(original)) {
+            cita.setEstado(original.getEstado());
+        }
 
-cargarTabla();
-limpiarFormulario();
-
-JOptionPane.showMessageDialog(this,
-        "Cita editada correctamente");
+        if (citaDAO.actualizar(original.getCodigo(), cita)) {
+            cargarTabla();
+            limpiarFormulario();
+            JOptionPane.showMessageDialog(this,
+                    "Cita editada correctamente");
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo editar la cita en la base de datos");
+        }
     }//GEN-LAST:event_btnEditarActionPerformed
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
-       String identificacion = txtIdentificacion.getText().trim();
+        String identificacion = txtIdentificacion.getText().trim();
 
-if (identificacion.isEmpty()) {
-    JOptionPane.showMessageDialog(this,
-            "Ingrese la identificación");
-    return;
-}
+        if (identificacion.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Ingrese la identificación");
+            return;
+        }
 
-for (int i = 0; i < listaCitas.size(); i++) {
+        for (int i = 0; i < listaCitas.size(); i++) {
 
-    Citas cita = listaCitas.get(i);
+            Citas cita = listaCitas.get(i);
 
-    if (cita.getCliente().getCedula().equals(identificacion)) {
+            if (cita.getCliente().getCedula().equals(identificacion)) {
 
-        tblCitas.setRowSelectionInterval(i, i);
-        filaSeleccionada = i;
+                tblCitas.setRowSelectionInterval(i, i);
+                filaSeleccionada = i;
 
-        txtPlaca.setText(cita.getVehiculo().getPlaca());
-        txtFecha.setText(cita.getFecha());
-        txtHora.setText(cita.getHora());
-        txtMotivo.setText(cita.getMotivo());
-        chkActivo.setSelected(cita.getEstado().equals("Activa"));
+                txtPlaca.setText(cita.getVehiculo().getPlaca());
+                txtFecha.setText(cita.getFecha());
+                txtHora.setText(cita.getHora());
+                txtMotivo.setText(cita.getMotivo());
+                chkActivo.setSelected(estaActiva(cita));
 
-        return;
-    }
-}
+                return;
+            }
+        }
 
-JOptionPane.showMessageDialog(this,
-        "No se encontró ninguna cita");
-        
+        JOptionPane.showMessageDialog(this,
+                "No se encontró ninguna cita");
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void chkActivoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_chkActivoActionPerformed
@@ -472,43 +527,47 @@ JOptionPane.showMessageDialog(this,
     }//GEN-LAST:event_chkActivoActionPerformed
 
     private void tblCitasMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblCitasMouseClicked
-filaSeleccionada = tblCitas.getSelectedRow();
+        filaSeleccionada = tblCitas.getSelectedRow();
 
-if (filaSeleccionada != -1) {
+        if (filaSeleccionada != -1) {
 
-    Citas cita = listaCitas.get(filaSeleccionada);
+            Citas cita = listaCitas.get(filaSeleccionada);
 
-    txtIdentificacion.setText(cita.getCliente().getCedula());
-    txtPlaca.setText(cita.getVehiculo().getPlaca());
-    txtFecha.setText(cita.getFecha());
-    txtHora.setText(cita.getHora());
-    txtMotivo.setText(cita.getMotivo());
-    chkActivo.setSelected(cita.getEstado().equals("Activa"));
-}
+            txtIdentificacion.setText(cita.getCliente().getCedula());
+            txtPlaca.setText(cita.getVehiculo().getPlaca());
+            txtFecha.setText(cita.getFecha());
+            txtHora.setText(cita.getHora());
+            txtMotivo.setText(cita.getMotivo());
+            chkActivo.setSelected(estaActiva(cita));
+        }
     }//GEN-LAST:event_tblCitasMouseClicked
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
-     if (filaSeleccionada == -1) {
-    JOptionPane.showMessageDialog(this,
-            "Seleccione una cita para eliminar");
-    return;
-}
+        if (filaSeleccionada == -1) {
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione una cita para eliminar");
+            return;
+        }
 
-int respuesta = JOptionPane.showConfirmDialog(this,
-        "¿Desea eliminar la cita?",
-        "Confirmar",
-        JOptionPane.YES_NO_OPTION);
+        int respuesta = JOptionPane.showConfirmDialog(this,
+                "¿Desea eliminar la cita?",
+                "Confirmar",
+                JOptionPane.YES_NO_OPTION);
 
-if (respuesta == JOptionPane.YES_OPTION) {
+        if (respuesta == JOptionPane.YES_OPTION) {
 
-    listaCitas.remove(filaSeleccionada);
+            int codigo = listaCitas.get(filaSeleccionada).getCodigo();
 
-    cargarTabla();
-    limpiarFormulario();
-
-    JOptionPane.showMessageDialog(this,
-            "Cita eliminada correctamente");
-}
+            if (citaDAO.eliminar(codigo)) {
+                cargarTabla();
+                limpiarFormulario();
+                JOptionPane.showMessageDialog(this,
+                        "Cita eliminada correctamente");
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "No se pudo eliminar la cita de la base de datos");
+            }
+        }
     }//GEN-LAST:event_btnEliminarActionPerformed
 
     private void btnVolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolverActionPerformed
