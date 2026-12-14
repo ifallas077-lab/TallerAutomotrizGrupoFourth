@@ -91,51 +91,63 @@ public GestionClientes(String rol) {
 
  private boolean validarCampos() {
 
-    if (txtCedula.getText().trim().isEmpty()) {
-        JOptionPane.showMessageDialog(this, "Ingrese la cédula");
+
+    if (!txtCedula.getText().trim().matches("[0-9]+")) {
+        JOptionPane.showMessageDialog(this,
+                "La cédula debe contener solo números");
         txtCedula.requestFocus();
         return false;
     }
 
-    if (txtNombre.getText().trim().isEmpty()) {
-        JOptionPane.showMessageDialog(this, "Ingrese el nombre");
+    if (!txtNombre.getText().trim().matches("[\\p{L} ]+")) {
+        JOptionPane.showMessageDialog(this,
+                "El nombre debe contener solo letras");
         txtNombre.requestFocus();
         return false;
     }
 
-    if (txtTelefono.getText().trim().isEmpty()) {
-        JOptionPane.showMessageDialog(this, "Ingrese el teléfono");
+    if (!txtTelefono.getText().trim().matches("[0-9]{8}")) {
+        JOptionPane.showMessageDialog(this,
+                "El teléfono debe contener 8 números");
         txtTelefono.requestFocus();
         return false;
     }
 
-    if (txtCorreo.getText().trim().isEmpty()) {
-        JOptionPane.showMessageDialog(this, "Ingrese el correo");
+    if (!txtCorreo.getText().trim().matches(
+            "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}")) {
+        JOptionPane.showMessageDialog(this,
+                "Ingrese un correo válido");
         txtCorreo.requestFocus();
         return false;
     }
 
-    if (txtDireccion.getText().trim().isEmpty()) {
-        JOptionPane.showMessageDialog(this, "Ingrese la dirección");
+    if (!txtDireccion.getText().trim().matches(
+            "[\\p{L}0-9 ,.#/-]+")) {
+        JOptionPane.showMessageDialog(this,
+                "Ingrese una dirección válida");
         txtDireccion.requestFocus();
         return false;
     }
 
-    if (txtFechaRegistro.getText().trim().isEmpty()) {
-        JOptionPane.showMessageDialog(this, "Ingrese la fecha");
+    if (!txtFechaRegistro.getText().trim().matches(
+            "[0-9]{2}/[0-9]{2}/[0-9]{4}")) {
+        JOptionPane.showMessageDialog(this,
+                "Ingrese la fecha en formato dd/MM/yyyy");
         txtFechaRegistro.requestFocus();
         return false;
     }
 
-    if (!txtTelefono.getText().trim().matches("[0-9]+")) {
-        JOptionPane.showMessageDialog(this, "Ingrese solo números");
-        txtTelefono.requestFocus();
-        return false;
-    }
-
-    if (!txtCorreo.getText().trim().contains("@")) {
-        JOptionPane.showMessageDialog(this, "Ingrese un correo válido");
-        txtCorreo.requestFocus();
+    try {
+        java.time.LocalDate.parse(
+                txtFechaRegistro.getText().trim(),
+                java.time.format.DateTimeFormatter
+                        .ofPattern("dd/MM/uuuu")
+                        .withResolverStyle(
+                                java.time.format.ResolverStyle.STRICT));
+    } catch (java.time.format.DateTimeParseException ex) {
+        JOptionPane.showMessageDialog(this,
+                "Ingrese una fecha válida");
+        txtFechaRegistro.requestFocus();
         return false;
     }
 
@@ -260,40 +272,40 @@ private void limpiarFormulario() {
             pnlInfoClientesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlInfoClientesLayout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(pnlInfoClientesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlInfoClientesLayout.createSequentialGroup()
-                        .addComponent(lblEstado, javax.swing.GroupLayout.PREFERRED_SIZE, 119, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(pnlInfoClientesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, pnlInfoClientesLayout.createSequentialGroup()
+                        .addGroup(pnlInfoClientesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblEstado, javax.swing.GroupLayout.PREFERRED_SIZE, 119, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblFechaRegistro, javax.swing.GroupLayout.PREFERRED_SIZE, 119, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(36, 36, 36)
                         .addGroup(pnlInfoClientesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(pnlInfoClientesLayout.createSequentialGroup()
                                 .addComponent(chkEstado)
                                 .addGap(0, 0, Short.MAX_VALUE))
                             .addComponent(txtFechaRegistro)))
-                    .addGroup(pnlInfoClientesLayout.createSequentialGroup()
+                    .addComponent(lblDireccion, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, pnlInfoClientesLayout.createSequentialGroup()
                         .addGroup(pnlInfoClientesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(lblDireccion, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblFechaRegistro, javax.swing.GroupLayout.PREFERRED_SIZE, 119, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblTelefono, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblCorreo, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(78, 78, 78)
+                        .addGroup(pnlInfoClientesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(txtCorreo)
+                            .addComponent(txtDireccion, javax.swing.GroupLayout.Alignment.TRAILING)
                             .addGroup(pnlInfoClientesLayout.createSequentialGroup()
-                                .addGroup(pnlInfoClientesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(lblCedula, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(lblNombre, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                .addGroup(pnlInfoClientesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addGroup(pnlInfoClientesLayout.createSequentialGroup()
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 78, Short.MAX_VALUE)
-                                        .addComponent(txtCedula, javax.swing.GroupLayout.PREFERRED_SIZE, 386, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                    .addGroup(pnlInfoClientesLayout.createSequentialGroup()
-                                        .addGap(78, 78, 78)
-                                        .addComponent(txtNombre))))
+                                .addComponent(txtTelefono, javax.swing.GroupLayout.PREFERRED_SIZE, 378, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(0, 0, Short.MAX_VALUE))))
+                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, pnlInfoClientesLayout.createSequentialGroup()
+                        .addGroup(pnlInfoClientesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblCedula, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblNombre, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(78, 78, 78)
+                        .addGroup(pnlInfoClientesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addGroup(pnlInfoClientesLayout.createSequentialGroup()
-                                .addGroup(pnlInfoClientesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(lblTelefono, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(lblCorreo, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                .addGap(78, 78, 78)
-                                .addGroup(pnlInfoClientesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(txtTelefono)
-                                    .addComponent(txtCorreo)
-                                    .addComponent(txtDireccion, javax.swing.GroupLayout.Alignment.TRAILING))))
-                        .addGap(320, 320, 320))))
+                                .addComponent(txtCedula)
+                                .addGap(0, 0, 0))
+                            .addComponent(txtNombre, javax.swing.GroupLayout.PREFERRED_SIZE, 378, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                .addGap(206, 206, 206))
         );
         pnlInfoClientesLayout.setVerticalGroup(
             pnlInfoClientesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -360,7 +372,7 @@ private void limpiarFormulario() {
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlBotonesLayout.createSequentialGroup()
                 .addGap(40, 40, 40)
                 .addComponent(btnGuardar)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 19, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(btnLimpiar)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btnEditar)
@@ -369,7 +381,7 @@ private void limpiarFormulario() {
                 .addGap(18, 18, 18)
                 .addComponent(btnVolver)
                 .addGap(18, 18, 18)
-                .addComponent(btnEliminar)
+                .addComponent(btnEliminar, javax.swing.GroupLayout.PREFERRED_SIZE, 119, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
         pnlBotonesLayout.setVerticalGroup(
@@ -413,40 +425,40 @@ private void limpiarFormulario() {
             .addGroup(layout.createSequentialGroup()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(262, 262, 262)
+                        .addGap(224, 224, 224)
                         .addComponent(lblLogo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(53, 53, 53)
+                        .addGap(54, 54, 54)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(lblTitulo)
                             .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 245, javax.swing.GroupLayout.PREFERRED_SIZE)))
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(105, 105, 105)
-                        .addComponent(tblGestionClientes, javax.swing.GroupLayout.PREFERRED_SIZE, 729, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(106, 106, 106)
+                        .addComponent(tblGestionClientes, javax.swing.GroupLayout.PREFERRED_SIZE, 692, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(62, 62, 62)
+                        .addGap(72, 72, 72)
                         .addComponent(pnlBotones, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(94, 94, 94)
-                        .addComponent(pnlInfoClientes, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(53, Short.MAX_VALUE))
+                        .addGap(113, 113, 113)
+                        .addComponent(pnlInfoClientes, javax.swing.GroupLayout.PREFERRED_SIZE, 710, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(167, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(17, 17, 17)
+                .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblLogo, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(lblTitulo)
-                        .addGap(22, 22, 22)
-                        .addComponent(jLabel1)))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(jLabel1))
+                    .addComponent(lblLogo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
                 .addComponent(pnlInfoClientes, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(pnlBotones, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(tblGestionClientes, javax.swing.GroupLayout.DEFAULT_SIZE, 209, Short.MAX_VALUE)
-                .addGap(278, 278, 278))
+                .addComponent(pnlBotones, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(24, 24, 24)
+                .addComponent(tblGestionClientes, javax.swing.GroupLayout.PREFERRED_SIZE, 246, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(280, Short.MAX_VALUE))
         );
 
         pack();

@@ -24,10 +24,10 @@ public class PagoDAO implements DAO<Pago, Integer> {
 
         ArrayList<Pago> pagos = new ArrayList<Pago>();
 
-        String sql = "SELECT p.*, u.NombreUsuario, u.Rol, u.Activo "
-                + "FROM dbo.Pagos p "
-                + "INNER JOIN dbo.Usuarios u ON p.IdUsuario = u.Id "
-                + "ORDER BY p.Codigo";
+      String sql = "SELECT p.*, u.NombreUsuario, u.Rol, u.Activo "
+        + "FROM dbo.Pagos p "
+        + "INNER JOIN dbo.Usuarios u ON p.IdUsuarioRegistro = u.Id "
+        + "ORDER BY p.Codigo";
 
         try (
                 Connection conexion = ConexionBD.conectar();
@@ -53,10 +53,10 @@ public class PagoDAO implements DAO<Pago, Integer> {
     @Override
     public Pago buscar(Integer codigo) {
 
-        String sql = "SELECT p.*, u.NombreUsuario, u.Rol, u.Activo "
-                + "FROM dbo.Pagos p "
-                + "INNER JOIN dbo.Usuarios u ON p.IdUsuario = u.Id "
-                + "WHERE p.Codigo = ?";
+      String sql = "SELECT p.*, u.NombreUsuario, u.Rol, u.Activo "
+        + "FROM dbo.Pagos p "
+        + "INNER JOIN dbo.Usuarios u ON p.IdUsuarioRegistro = u.Id "
+        + "WHERE p.Codigo = ?";
 
         try (
                 Connection conexion = ConexionBD.conectar();
@@ -86,9 +86,9 @@ public class PagoDAO implements DAO<Pago, Integer> {
     @Override
     public boolean insertar(Pago pago) {
 
-        String sql = "INSERT INTO dbo.Pagos "
-                + "(Codigo, CodigoOrden, Fecha, Monto, MetodoPago, IdUsuario) "
-                + "VALUES (?, ?, ?, ?, ?, ?)";
+      String sql = "INSERT INTO dbo.Pagos "
+        + "(Codigo, CodigoOrden, Fecha, Monto, MetodoPago, IdUsuarioRegistro) "
+        + "VALUES (?, ?, ?, ?, ?, ?)";
 
         try (
                 Connection conexion = ConexionBD.conectar();
@@ -117,9 +117,9 @@ public class PagoDAO implements DAO<Pago, Integer> {
     public boolean actualizar(Integer codigoOriginal, Pago pago) {
 
         String sql = "UPDATE dbo.Pagos SET "
-                + "Codigo = ?, CodigoOrden = ?, Fecha = ?, "
-                + "Monto = ?, MetodoPago = ?, IdUsuario = ? "
-                + "WHERE Codigo = ?";
+        + "Codigo = ?, CodigoOrden = ?, Fecha = ?, "
+        + "Monto = ?, MetodoPago = ?, IdUsuarioRegistro = ? "
+        + "WHERE Codigo = ?";
 
         try (
                 Connection conexion = ConexionBD.conectar();
@@ -181,13 +181,13 @@ public class PagoDAO implements DAO<Pago, Integer> {
                 0
         );
 
-        Usuario usuario = new Usuario(
-                resultado.getInt("IdUsuario"),
-                resultado.getString("NombreUsuario"),
-                "",
-                resultado.getString("Rol"),
-                resultado.getBoolean("Activo")
-        );
+    Usuario usuario = new Usuario(
+        resultado.getInt("IdUsuarioRegistro"),
+        resultado.getString("NombreUsuario"),
+        "",
+        resultado.getString("Rol"),
+        resultado.getBoolean("Activo")
+);
 
         Pago pago = new Pago(
                 resultado.getInt("Codigo"),

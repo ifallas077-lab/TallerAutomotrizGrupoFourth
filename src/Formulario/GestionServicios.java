@@ -155,20 +155,38 @@ private boolean validarCampos() {
 
     private boolean validarNumeros() {
 
-    try {
-        int codigo = Integer.parseInt(txtCodigo.getText().trim());
-        double precio = Double.parseDouble(txtPrecio.getText().trim());
-        int duracion = Integer.parseInt(txtDuracion.getText().trim());
-
-        if (codigo <= 0 || precio <= 0 || duracion <= 0) {
-            JOptionPane.showMessageDialog(this,
-                    "El código, precio y duración deben ser mayores a cero.");
-            return false;
-        }
-
-    } catch (NumberFormatException e) {
+    if (!txtCodigo.getText().trim().matches("[0-9]+")) {
         JOptionPane.showMessageDialog(this,
-                "El código, precio y duración deben contener números válidos.");
+                "El código debe contener solo números.");
+        txtCodigo.requestFocus();
+        return false;
+    }
+
+    if (!txtNombre.getText().trim().matches("[\\p{L} ]+")) {
+        JOptionPane.showMessageDialog(this,
+                "El nombre debe contener solo letras.");
+        txtNombre.requestFocus();
+        return false;
+    }
+
+    if (!txtDescripcion.getText().trim().matches("[\\p{L}0-9 ,.;:()/-]+")) {
+        JOptionPane.showMessageDialog(this,
+                "Ingrese una descripción válida.");
+        txtDescripcion.requestFocus();
+        return false;
+    }
+
+    if (!txtPrecio.getText().trim().matches("[0-9]+(\\.[0-9]+)?")) {
+        JOptionPane.showMessageDialog(this,
+                "Ingrese un precio válido.");
+        txtPrecio.requestFocus();
+        return false;
+    }
+
+    if (!txtDuracion.getText().trim().matches("[0-9]+")) {
+        JOptionPane.showMessageDialog(this,
+                "La duración debe contener solo números.");
+        txtDuracion.requestFocus();
         return false;
     }
 
@@ -656,3 +674,4 @@ if (filaSeleccionada >= 0) {
     private javax.swing.JTextField txtPrecio;
     // End of variables declaration//GEN-END:variables
 }
+

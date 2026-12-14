@@ -85,47 +85,78 @@ public class GestionRepuestos extends javax.swing.JFrame {
     }
 
     private boolean validarCampos() {
-        if (txtCodigo.getText().trim().isEmpty()) {
+
+    if (!txtCodigo.getText().trim().matches("[0-9]+")) {
+        JOptionPane.showMessageDialog(this,
+                "El código debe contener solo números.");
+        txtCodigo.requestFocus();
+        return false;
+    }
+
+    if (!txtNombre.getText().trim().matches("[\\p{L}0-9 .-]+")) {
+        JOptionPane.showMessageDialog(this,
+                "Ingrese un nombre válido.");
+        txtNombre.requestFocus();
+        return false;
+    }
+
+    if (!txtDescripcion.getText().trim().matches(
+            "[\\p{L}0-9 ,.;:()/-]+")) {
+
+        JOptionPane.showMessageDialog(this,
+                "Ingrese una descripción válida.");
+        txtDescripcion.requestFocus();
+        return false;
+    }
+
+    if (!txtPrecio.getText().trim().matches("[0-9]+(\\.[0-9]+)?")) {
+        JOptionPane.showMessageDialog(this,
+                "Ingrese un precio válido.");
+        txtPrecio.requestFocus();
+        return false;
+    }
+
+    if (!txtCantidad.getText().trim().matches("[0-9]+")) {
+        JOptionPane.showMessageDialog(this,
+                "La cantidad debe contener solo números.");
+        txtCantidad.requestFocus();
+        return false;
+    }
+
+    try {
+        int codigo = Integer.parseInt(txtCodigo.getText().trim());
+        double precio = Double.parseDouble(txtPrecio.getText().trim());
+        int cantidad = Integer.parseInt(txtCantidad.getText().trim());
+
+        if (codigo <= 0) {
             JOptionPane.showMessageDialog(this,
-                    "Ingrese el código del repuesto.");
+                    "El código debe ser mayor a cero.");
             txtCodigo.requestFocus();
             return false;
         }
-        if (txtNombre.getText().trim().isEmpty()) {
+
+        if (precio <= 0 || !Double.isFinite(precio)) {
             JOptionPane.showMessageDialog(this,
-                    "Ingrese el nombre del repuesto.");
-            txtNombre.requestFocus();
-            return false;
-        }
-        if (txtDescripcion.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                    "Ingrese la descripción del repuesto.");
-            txtDescripcion.requestFocus();
-            return false;
-        }
-        if (txtPrecio.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                    "Ingrese el precio del repuesto.");
+                    "El precio debe ser positivo y válido.");
             txtPrecio.requestFocus();
             return false;
         }
-        if (txtCantidad.getText().trim().isEmpty()) {
+
+        if (cantidad < 0) {
             JOptionPane.showMessageDialog(this,
-                    "Ingrese la cantidad del repuesto.");
+                    "La cantidad no puede ser negativa.");
             txtCantidad.requestFocus();
             return false;
         }
-        try {
-            Integer.parseInt(txtCodigo.getText().trim());
-            Double.parseDouble(txtPrecio.getText().trim());
-            Integer.parseInt(txtCantidad.getText().trim());
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this,
-                    "El código, precio y cantidad deben ser numéricos.");
-            return false;
-        }
-        return true;
+
+    } catch (NumberFormatException e) {
+        JOptionPane.showMessageDialog(this,
+                "Ingrese valores numéricos válidos.");
+        return false;
     }
+
+    return true;
+}
 
     private Repuesto obtenerDesdeControles() {
         return new Repuesto(

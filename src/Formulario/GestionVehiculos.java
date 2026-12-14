@@ -27,14 +27,13 @@ public class GestionVehiculos extends javax.swing.JFrame {
     /**
      * Creates new form GestionVehiculos
      */
- 
-public GestionVehiculos() {
-    initComponents();
-    setLocationRelativeTo(null);
-    configurarTabla();
-    cargarTabla();
-    limpiarFormulario();
-}
+    public GestionVehiculos() {
+        initComponents();
+        setLocationRelativeTo(null);
+        configurarTabla();
+        cargarTabla();
+        limpiarFormulario();
+    }
 
     private void configurarTabla() {
         DefaultTableModel modelo = new DefaultTableModel(
@@ -87,52 +86,66 @@ public GestionVehiculos() {
 
     private boolean validarCampos() {
 
-        if (txtPlaca.getText().trim().isEmpty()) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Ingrese la placa.");
-            txtPlaca.requestFocus();
-            return false;
-        }
-
-        if (txtMarca.getText().trim().isEmpty()) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Ingrese la marca.");
-            txtMarca.requestFocus();
-            return false;
-        }
-
-        if (txtModelo.getText().trim().isEmpty()) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Ingrese el modelo.");
-            txtModelo.requestFocus();
-            return false;
-        }
-
-        if (txtAño.getText().trim().isEmpty()) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Ingrese el año.");
-            txtAño.requestFocus();
-            return false;
-        }
-
-        if (txtKilometraje.getText().trim().isEmpty()) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Ingrese el kilometraje.");
-            txtKilometraje.requestFocus();
-            return false;
-        }
-
-        if (txtTipo.getText().trim().isEmpty()) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Ingrese el tipo.");
-            txtTipo.requestFocus();
-            return false;
-        }
-try {
-    Integer.parseInt(txtAño.getText().trim());
-    Double.parseDouble(txtKilometraje.getText().trim());
-} catch (NumberFormatException e) {
-    JOptionPane.showMessageDialog(this,
-            "El año y el kilometraje deben ser números válidos.");
-    return false;
-}
-        
-        return true;
+    if (!txtPlaca.getText().trim().matches("[A-Za-z0-9]+")) {
+        JOptionPane.showMessageDialog(this,
+                "La placa debe contener solo letras y números.");
+        txtPlaca.requestFocus();
+        return false;
     }
+
+    if (!txtMarca.getText().trim().matches("[\\p{L}0-9 -]+")) {
+        JOptionPane.showMessageDialog(this,
+                "Ingrese una marca válida.");
+        txtMarca.requestFocus();
+        return false;
+    }
+
+    if (!txtModelo.getText().trim().matches("[\\p{L}0-9 .-]+")) {
+        JOptionPane.showMessageDialog(this,
+                "Ingrese un modelo válido.");
+        txtModelo.requestFocus();
+        return false;
+    }
+
+    if (!txtAño.getText().trim().matches("[0-9]{4}")) {
+        JOptionPane.showMessageDialog(this,
+                "El año debe contener cuatro números.");
+        txtAño.requestFocus();
+        return false;
+    }
+
+    int anio = Integer.parseInt(txtAño.getText().trim());
+
+    if (anio < 1886 || anio > java.time.Year.now().getValue() + 1) {
+        JOptionPane.showMessageDialog(this,
+                "Ingrese un año válido.");
+        txtAño.requestFocus();
+        return false;
+    }
+
+    if (!txtKilometraje.getText().trim().matches("[0-9]+(\\.[0-9]+)?")) {
+        JOptionPane.showMessageDialog(this,
+                "Ingrese un kilometraje válido, sin valores negativos.");
+        txtKilometraje.requestFocus();
+        return false;
+    }
+
+    if (!Double.isFinite(Double.parseDouble(txtKilometraje.getText().trim()))) {
+        JOptionPane.showMessageDialog(this,
+                "El kilometraje está fuera del rango permitido.");
+        txtKilometraje.requestFocus();
+        return false;
+    }
+
+    if (!txtTipo.getText().trim().matches("[\\p{L} ]+")) {
+        JOptionPane.showMessageDialog(this,
+                "El tipo debe contener solo letras.");
+        txtTipo.requestFocus();
+        return false;
+    }
+
+    return true;
+}
 
     private Vehiculo obtenerDesdeControles() {
         Vehiculo vehiculo = new Vehiculo();
@@ -148,15 +161,14 @@ try {
         return vehiculo;
     }
 
-   
-public GestionVehiculos(String rol) {
-    initComponents();
-    this.rol = rol;
-    setLocationRelativeTo(null);
-    configurarTabla();
-    cargarTabla();
-    limpiarFormulario();
-}
+    public GestionVehiculos(String rol) {
+        initComponents();
+        this.rol = rol;
+        setLocationRelativeTo(null);
+        configurarTabla();
+        cargarTabla();
+        limpiarFormulario();
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -450,34 +462,34 @@ public GestionVehiculos(String rol) {
     }//GEN-LAST:event_btnLimpiarActionPerformed
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
-       String placa = txtPlaca.getText().trim();
+        String placa = txtPlaca.getText().trim();
 
-if (placa.isEmpty()) {
-    JOptionPane.showMessageDialog(this,
-            "Ingrese la placa.");
-    return;
-}
+        if (placa.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Ingrese la placa.");
+            return;
+        }
 
-for (int i = 0; i < listaVehiculos.size(); i++) {
-    Vehiculo vehiculo = listaVehiculos.get(i);
+        for (int i = 0; i < listaVehiculos.size(); i++) {
+            Vehiculo vehiculo = listaVehiculos.get(i);
 
-    if (vehiculo.getPlaca().equalsIgnoreCase(placa)) {
-        tblVehiculos.setRowSelectionInterval(i, i);
-        filaSeleccionada = i;
+            if (vehiculo.getPlaca().equalsIgnoreCase(placa)) {
+                tblVehiculos.setRowSelectionInterval(i, i);
+                filaSeleccionada = i;
 
-        txtPlaca.setText(vehiculo.getPlaca());
-        txtMarca.setText(vehiculo.getMarca());
-        txtModelo.setText(vehiculo.getModelo());
-        txtAño.setText(String.valueOf(vehiculo.getAnio()));
-        txtKilometraje.setText(String.valueOf(vehiculo.getKilometraje()));
-        txtTipo.setText(vehiculo.getTipo());
-        chkEstado.setSelected(vehiculo.isEstado());
-        return;
-    }
-}
+                txtPlaca.setText(vehiculo.getPlaca());
+                txtMarca.setText(vehiculo.getMarca());
+                txtModelo.setText(vehiculo.getModelo());
+                txtAño.setText(String.valueOf(vehiculo.getAnio()));
+                txtKilometraje.setText(String.valueOf(vehiculo.getKilometraje()));
+                txtTipo.setText(vehiculo.getTipo());
+                chkEstado.setSelected(vehiculo.isEstado());
+                return;
+            }
+        }
 
-JOptionPane.showMessageDialog(this,
-        "Vehículo no encontrado.");
+        JOptionPane.showMessageDialog(this,
+                "Vehículo no encontrado.");
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarActionPerformed
@@ -550,21 +562,21 @@ JOptionPane.showMessageDialog(this,
 
     private void tblVehiculosMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblVehiculosMouseClicked
 
-filaSeleccionada = tblVehiculos.getSelectedRow();
+        filaSeleccionada = tblVehiculos.getSelectedRow();
 
-if (filaSeleccionada < 0) {
-    return;
-}
+        if (filaSeleccionada < 0) {
+            return;
+        }
 
-Vehiculo vehiculo = listaVehiculos.get(filaSeleccionada);
+        Vehiculo vehiculo = listaVehiculos.get(filaSeleccionada);
 
-txtPlaca.setText(vehiculo.getPlaca());
-txtMarca.setText(vehiculo.getMarca());
-txtModelo.setText(vehiculo.getModelo());
-txtAño.setText(String.valueOf(vehiculo.getAnio()));
-txtKilometraje.setText(String.valueOf(vehiculo.getKilometraje()));
-txtTipo.setText(vehiculo.getTipo());
-chkEstado.setSelected(vehiculo.isEstado());
+        txtPlaca.setText(vehiculo.getPlaca());
+        txtMarca.setText(vehiculo.getMarca());
+        txtModelo.setText(vehiculo.getModelo());
+        txtAño.setText(String.valueOf(vehiculo.getAnio()));
+        txtKilometraje.setText(String.valueOf(vehiculo.getKilometraje()));
+        txtTipo.setText(vehiculo.getTipo());
+        chkEstado.setSelected(vehiculo.isEstado());
     }//GEN-LAST:event_tblVehiculosMouseClicked
 
     /**
