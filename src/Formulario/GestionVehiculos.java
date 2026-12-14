@@ -4,6 +4,7 @@
  */
 package Formulario;
 
+import dao.VehiculoDAO;
 import modelo.Vehiculo;
 import java.util.ArrayList;
 import javax.swing.table.DefaultTableModel;
@@ -17,6 +18,7 @@ import javax.swing.ListSelectionModel;
 public class GestionVehiculos extends javax.swing.JFrame {
 
     private String rol;
+    private final VehiculoDAO vehiculoDAO = new VehiculoDAO();
     private ArrayList<Vehiculo> listaVehiculos = new ArrayList<>();
     private int filaSeleccionada = -1;
 
@@ -53,6 +55,8 @@ public GestionVehiculos() {
     private void cargarTabla() {
         DefaultTableModel modelo = (DefaultTableModel) tblVehiculos.getModel();
         modelo.setRowCount(0);
+
+        listaVehiculos = vehiculoDAO.listar();
 
         for (Vehiculo vehiculo : listaVehiculos) {
             modelo.addRow(new Object[]{
@@ -418,28 +422,27 @@ public GestionVehiculos(String rol) {
     }//GEN-LAST:event_chkEstadoActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
+        if (!validarCampos()) {
+            return;
+        }
 
-       if (!validarCampos()) {
-    return;
-}
+        Vehiculo vehiculo = obtenerDesdeControles();
 
-Vehiculo vehiculo = obtenerDesdeControles();
+        if (vehiculoDAO.existe(vehiculo.getPlaca())) {
+            JOptionPane.showMessageDialog(this,
+                    "Ya existe un vehículo con esa placa.");
+            return;
+        }
 
-for (Vehiculo v : listaVehiculos) {
-    if (v.getPlaca().equalsIgnoreCase(vehiculo.getPlaca())) {
-        JOptionPane.showMessageDialog(this,
-                "Ya existe un vehículo con esa placa.");
-        return;
-    }
-}
-
-listaVehiculos.add(vehiculo);
-cargarTabla();
-limpiarFormulario();
-
-JOptionPane.showMessageDialog(this,
-        "Vehículo guardado correctamente.");
-
+        if (vehiculoDAO.insertar(vehiculo)) {
+            cargarTabla();
+            limpiarFormulario();
+            JOptionPane.showMessageDialog(this,
+                    "Vehículo guardado correctamente.");
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo guardar el vehículo en la base de datos.");
+        }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
@@ -478,53 +481,65 @@ JOptionPane.showMessageDialog(this,
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarActionPerformed
-        
-if (filaSeleccionada == -1) {
-    JOptionPane.showMessageDialog(this,
-            "Seleccione un vehículo para editar.");
-    return;
-}
+        if (filaSeleccionada == -1) {
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione un vehículo para editar.");
+            return;
+        }
 
-if (!validarCampos()) {
-    return;
-}
+        if (!validarCampos()) {
+            return;
+        }
 
-Vehiculo actual = listaVehiculos.get(filaSeleccionada);
+        Vehiculo actual = listaVehiculos.get(filaSeleccionada);
+        String placaOriginal = actual.getPlaca();
 
-actual.setMarca(txtMarca.getText().trim());
-actual.setModelo(txtModelo.getText().trim());
-actual.setAnio(Integer.parseInt(txtAño.getText().trim()));
-actual.setKilometraje(Double.parseDouble(txtKilometraje.getText().trim()));
-actual.setTipo(txtTipo.getText().trim());
-actual.setEstado(chkEstado.isSelected());
+        actual.setMarca(txtMarca.getText().trim());
+        actual.setModelo(txtModelo.getText().trim());
+        actual.setAnio(Integer.parseInt(txtAño.getText().trim()));
+        actual.setKilometraje(Double.parseDouble(txtKilometraje.getText().trim()));
+        actual.setTipo(txtTipo.getText().trim());
+        actual.setEstado(chkEstado.isSelected());
 
-cargarTabla();
-limpiarFormulario();
-
-JOptionPane.showMessageDialog(this,
-        "Vehículo actualizado correctamente.");
+        if (vehiculoDAO.actualizar(placaOriginal, actual)) {
+            cargarTabla();
+            limpiarFormulario();
+            JOptionPane.showMessageDialog(this,
+                    "Vehículo actualizado correctamente.");
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo actualizar el vehículo en la base de datos.");
+        }
     }//GEN-LAST:event_btnEditarActionPerformed
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
-if (filaSeleccionada < 0) {
-    JOptionPane.showMessageDialog(this,
-            "Seleccione un vehículo de la tabla.");
-    return;
-}
+        if (filaSeleccionada < 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione un vehículo de la tabla.");
+            return;
+        }
 
-int respuesta = JOptionPane.showConfirmDialog(this,
-        "¿Eliminar el vehículo seleccionado?",
-        "Confirmar eliminación",
-        JOptionPane.YES_NO_OPTION);
+        int respuesta = JOptionPane.showConfirmDialog(this,
+                "¿Eliminar el vehículo seleccionado?",
+                "Confirmar eliminación",
+                JOptionPane.YES_NO_OPTION);
 
-if (respuesta != JOptionPane.YES_OPTION) {
-    return;
-}
+        if (respuesta != JOptionPane.YES_OPTION) {
+            return;
+        }
 
-listaVehiculos.remove(filaSeleccionada);
-cargarTabla();
-limpiarFormulario();
-        
+        String placa = listaVehiculos.get(filaSeleccionada).getPlaca();
+
+        if (vehiculoDAO.eliminar(placa)) {
+            cargarTabla();
+            limpiarFormulario();
+            JOptionPane.showMessageDialog(this,
+                    "Vehículo eliminado correctamente.");
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo eliminar el vehículo. "
+                    + "Puede tener citas, servicios u órdenes asociadas.");
+        }
     }//GEN-LAST:event_btnEliminarActionPerformed
 
     private void btnVolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolverActionPerformed

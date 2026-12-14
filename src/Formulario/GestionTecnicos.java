@@ -4,6 +4,7 @@
  */
 package Formulario;
 
+import dao.MecanicoDAO;
 import java.util.ArrayList;
 import modelo.Mecanico;
 import javax.swing.JOptionPane;
@@ -16,6 +17,7 @@ import javax.swing.table.DefaultTableModel;
 public class GestionTecnicos extends javax.swing.JFrame {
 
     private String rol;
+    private final MecanicoDAO mecanicoDAO = new MecanicoDAO();
     private ArrayList<Mecanico> listaTecnicos = new ArrayList<>();
     private int filaSeleccionada = -1;
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(GestionTecnicos.class.getName());
@@ -53,6 +55,8 @@ private void configurarTabla() {
     private void cargarTabla() {
         DefaultTableModel modelo = (DefaultTableModel) tblTecnicos.getModel();
         modelo.setRowCount(0);
+
+        listaTecnicos = mecanicoDAO.listar();
 
         for (Mecanico mecanico : listaTecnicos) {
             modelo.addRow(new Object[]{
@@ -415,29 +419,28 @@ if (!txtCorreo.getText().trim().contains("@")) {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
+        if (!validarCampos()) {
+            return;
+        }
 
-      if (!validarCampos()) {
-    return;
-}
+        Mecanico mecanico = obtenerDesdeControles();
 
-Mecanico mecanico = obtenerDesdeControles();
+        if (mecanicoDAO.existe(mecanico.getCedula())) {
+            JOptionPane.showMessageDialog(this,
+                    "Ya existe un técnico con esa cédula");
+            txtCedula.requestFocus();
+            return;
+        }
 
-for (Mecanico m : listaTecnicos) {
-    if (m.getCedula().equals(mecanico.getCedula())) {
-        JOptionPane.showMessageDialog(this,
-                "Ya existe un técnico con esa cédula");
-        txtCedula.requestFocus();
-        return;
-    }
-}
-
-listaTecnicos.add(mecanico);
-
-cargarTabla();
-limpiarFormulario();
-
-JOptionPane.showMessageDialog(this,
-        "Técnico guardado correctamente");
+        if (mecanicoDAO.insertar(mecanico)) {
+            cargarTabla();
+            limpiarFormulario();
+            JOptionPane.showMessageDialog(this,
+                    "Técnico guardado correctamente");
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo guardar el técnico en la base de datos");
+        }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
@@ -479,28 +482,33 @@ JOptionPane.showMessageDialog(this,
     }//GEN-LAST:event_btnLimpiarActionPerformed
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
-if (filaSeleccionada < 0) {
-    JOptionPane.showMessageDialog(this,
-            "Seleccione un técnico para eliminar");
-    return;
-}
+        if (filaSeleccionada < 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione un técnico para eliminar");
+            return;
+        }
 
-int respuesta = JOptionPane.showConfirmDialog(this,
-        "¿Desea eliminar el técnico?",
-        "Confirmar eliminación",
-        JOptionPane.YES_NO_OPTION);
+        int respuesta = JOptionPane.showConfirmDialog(this,
+                "¿Desea eliminar el técnico?",
+                "Confirmar eliminación",
+                JOptionPane.YES_NO_OPTION);
 
-if (respuesta != JOptionPane.YES_OPTION)
-    return;
+        if (respuesta != JOptionPane.YES_OPTION) {
+            return;
+        }
 
-    listaTecnicos.remove(filaSeleccionada);
+        String cedula = listaTecnicos.get(filaSeleccionada).getCedula();
 
-    cargarTabla();
-    limpiarFormulario();
-
-    JOptionPane.showMessageDialog(this,
-            "Técnico eliminado correctamente");
-
+        if (mecanicoDAO.eliminar(cedula)) {
+            cargarTabla();
+            limpiarFormulario();
+            JOptionPane.showMessageDialog(this,
+                    "Técnico eliminado correctamente");
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo eliminar el técnico. "
+                    + "Puede tener servicios u órdenes asociadas.");
+        }
     }//GEN-LAST:event_btnEliminarActionPerformed
 
     private void btnVolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolverActionPerformed
@@ -517,28 +525,30 @@ dispose();
     }//GEN-LAST:event_txtCedulaActionPerformed
 
     private void btnEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarActionPerformed
+        if (filaSeleccionada < 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione un técnico para editar");
+            return;
+        }
 
-if (filaSeleccionada < 0) {
-    JOptionPane.showMessageDialog(this,
-            "Seleccione un técnico para editar");
-    return;
-}
+        if (!validarCampos()) {
+            return;
+        }
 
-if (!validarCampos()) {
-    return;
-}
+        String cedulaOriginal = listaTecnicos.get(filaSeleccionada).getCedula();
 
-Mecanico mecanico = obtenerDesdeControles();
+        Mecanico mecanico = obtenerDesdeControles();
+        mecanico.setCedula(cedulaOriginal);
 
-mecanico.setCedula(listaTecnicos.get(filaSeleccionada).getCedula());
-
-listaTecnicos.set(filaSeleccionada, mecanico);
-
-cargarTabla();
-limpiarFormulario();
-
-JOptionPane.showMessageDialog(this,
-        "Técnico editado correctamente");
+        if (mecanicoDAO.actualizar(cedulaOriginal, mecanico)) {
+            cargarTabla();
+            limpiarFormulario();
+            JOptionPane.showMessageDialog(this,
+                    "Técnico editado correctamente");
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo editar el técnico en la base de datos");
+        }
     }//GEN-LAST:event_btnEditarActionPerformed
 
     private void tblTecnicosMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblTecnicosMouseClicked

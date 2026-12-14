@@ -4,6 +4,7 @@
  */
 package Formulario;
 
+import dao.UsuarioDAO;
 import javax.swing.JOptionPane;
 import modelo.Usuario;
 
@@ -102,30 +103,29 @@ public class Login extends javax.swing.JFrame {
     }//GEN-LAST:event_txtContrasenaActionPerformed
 
     private void btnIngresarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIngresarActionPerformed
-
-        String usuario = txtUsuario.getText();
+        String nombreUsuario = txtUsuario.getText().trim();
         String contrasena = new String(txtContrasena.getPassword());
-        Usuario admin = new Usuario(1, "Supervisor", "1234", "ADMIN", true);
-        Usuario operador = new Usuario(2, "Mecanico", "5678", "OPERATIVO", true);
 
-        if (usuario.equals(admin.getNombreUsuario())
-                && contrasena.equals(admin.getContrasena())
-                && admin.isActivo()) {
+        if (nombreUsuario.isEmpty() || contrasena.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Ingrese el usuario y la contraseña");
+            return;
+        }
 
-            JOptionPane.showMessageDialog(this, "Bienvenido ADMIN");
+        UsuarioDAO usuarioDAO = new UsuarioDAO();
+        Usuario usuario = usuarioDAO.iniciarSesion(nombreUsuario, contrasena);
 
-            MenuPrincipal menu = new MenuPrincipal(admin.getRol());
-            menu.setVisible(true);
+        if (usuario != null) {
 
-            this.dispose();
+            // MenuPrincipal trabaja con los roles ADMIN y OPERATIVO
+            String rol = "Administrador".equalsIgnoreCase(usuario.getRol())
+                    ? "ADMIN"
+                    : "OPERATIVO";
 
-        } else if (usuario.equals(operador.getNombreUsuario())
-                && contrasena.equals(operador.getContrasena())
-                && operador.isActivo()) {
+            JOptionPane.showMessageDialog(this,
+                    "Bienvenido " + usuario.getNombreUsuario());
 
-            JOptionPane.showMessageDialog(this, "Bienvenido OPERATIVO");
-
-            MenuPrincipal menu = new MenuPrincipal(operador.getRol());
+            MenuPrincipal menu = new MenuPrincipal(rol);
             menu.setVisible(true);
 
             this.dispose();
@@ -137,7 +137,6 @@ public class Login extends javax.swing.JFrame {
                     "Usuario o contraseña incorrectos"
             );
         }
-
     }//GEN-LAST:event_btnIngresarActionPerformed
 
     /**

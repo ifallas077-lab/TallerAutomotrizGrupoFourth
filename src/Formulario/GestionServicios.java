@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package Formulario;
+import dao.ServicioDAO;
 import modelo.Servicio;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
@@ -17,6 +18,7 @@ import javax.swing.table.DefaultTableModel;
 public class GestionServicios extends javax.swing.JFrame {
 
     private String rol;
+    private final ServicioDAO servicioDAO = new ServicioDAO();
     private ArrayList<Servicio> listaServicios = new ArrayList<>();
     private int filaSeleccionada = -1;
 
@@ -65,6 +67,8 @@ private void cargarTabla() {
             (javax.swing.table.DefaultTableModel) tblInfoServicios.getModel();
 
     modelo.setRowCount(0);
+
+    listaServicios = servicioDAO.listar();
 
     for (Servicio servicio : listaServicios) {
 
@@ -437,101 +441,108 @@ private boolean validarCampos() {
     }//GEN-LAST:event_btnVolverActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
+        if (!validarCampos()) {
+            return;
+        }
 
-if (!validarCampos()) {
-    return;
-}
+        if (!validarNumeros()) {
+            return;
+        }
 
-if (!validarNumeros()) {
-    return;
-}
-Servicio servicio = obtenerDesdeControles();
-int codigo = servicio.getCodigo();
+        Servicio servicio = obtenerDesdeControles();
 
-for (Servicio s : listaServicios) {
+        if (servicioDAO.existe(servicio.getCodigo())) {
+            JOptionPane.showMessageDialog(this,
+                    "Ya existe un servicio con ese código");
+            txtCodigo.requestFocus();
+            return;
+        }
 
-    if (s.getCodigo() == codigo) {
-        javax.swing.JOptionPane.showMessageDialog(this,
-                "Ya existe un servicio con ese código");
-        txtCodigo.requestFocus();
-
-        return;
-    }
-}
-
-listaServicios.add(servicio);
-
-cargarTabla();
-
-limpiarFormulario();
-
-JOptionPane.showMessageDialog(this,
-        "Servicio agregado correctamente");
-
-
+        if (servicioDAO.insertar(servicio)) {
+            cargarTabla();
+            limpiarFormulario();
+            JOptionPane.showMessageDialog(this,
+                    "Servicio agregado correctamente");
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo guardar el servicio en la base de datos");
+        }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void btnEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarActionPerformed
+        if (filaSeleccionada == -1) {
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione un servicio de la tabla para editar");
+            return;
+        }
 
+        if (!validarCampos()) {
+            return;
+        }
 
-if (filaSeleccionada == -1) {
-   JOptionPane.showMessageDialog(this,
-            "Seleccione un servicio de la tabla para editar");
-    return;
-}
+        if (!validarNumeros()) {
+            return;
+        }
 
-if (!validarCampos()) {
-    return;
-}
+        Servicio original = listaServicios.get(filaSeleccionada);
+        Servicio actualizado = obtenerDesdeControles();
 
-if (!validarNumeros()) {
-    return;
-}
+        if (actualizado.getCodigo() != original.getCodigo()
+                && servicioDAO.existe(actualizado.getCodigo())) {
+            JOptionPane.showMessageDialog(this,
+                    "Ya existe un servicio con ese código");
+            txtCodigo.requestFocus();
+            return;
+        }
 
-int codigo = Integer.parseInt(txtCodigo.getText().trim());
-for (int i = 0; i < listaServicios.size(); i++) {
+        // La pantalla no maneja fecha, vehículo ni mecánico: se conservan los guardados
+        actualizado.setFecha(original.getFecha());
+        actualizado.setCompletado(original.isCompletado());
+        actualizado.setVehiculo(original.getVehiculo());
+        actualizado.setMecanico(original.getMecanico());
 
-if (i != filaSeleccionada && listaServicios.get(i).getCodigo() == codigo) {
-    return;
-    }
-}
-Servicio actualizado = obtenerDesdeControles();
-
-listaServicios.set(filaSeleccionada, actualizado);
-cargarTabla();
-
-limpiarFormulario();
-JOptionPane.showMessageDialog(this,
-        "Servicio actualizado correctamente");
-
+        if (servicioDAO.actualizar(original.getCodigo(), actualizado)) {
+            cargarTabla();
+            limpiarFormulario();
+            JOptionPane.showMessageDialog(this,
+                    "Servicio actualizado correctamente");
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo actualizar el servicio. "
+                    + "Si cambió el código, puede estar usado en una orden.");
+        }
     }//GEN-LAST:event_btnEditarActionPerformed
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
+        if (filaSeleccionada < 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione un servicio de la tabla para eliminar");
+            return;
+        }
 
+        int respuesta = JOptionPane.showConfirmDialog(
+                this,
+                "¿Está seguro de que desea eliminar este servicio?",
+                "Confirmar eliminación",
+                JOptionPane.YES_NO_OPTION
+        );
 
-if (filaSeleccionada < 0) {
-        JOptionPane.showMessageDialog(this,
-            "Seleccione un servicio de la tabla para eliminar");
-    return;
-}
+        if (respuesta != JOptionPane.YES_OPTION) {
+            return;
+        }
 
-int respuesta = javax.swing.JOptionPane.showConfirmDialog(
-        this,
-        "¿Está seguro de que desea eliminar este servicio?",
-        "Confirmar eliminación",
-       JOptionPane.YES_NO_OPTION
-);
+        int codigo = listaServicios.get(filaSeleccionada).getCodigo();
 
-if (respuesta != JOptionPane.YES_OPTION) return;
-listaServicios.remove(filaSeleccionada);
-cargarTabla();
-
-limpiarFormulario();
-
-    javax.swing.JOptionPane.showMessageDialog(this,
-            "Servicio eliminado correctamente");
-
-
+        if (servicioDAO.eliminar(codigo)) {
+            cargarTabla();
+            limpiarFormulario();
+            JOptionPane.showMessageDialog(this,
+                    "Servicio eliminado correctamente");
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo eliminar el servicio. "
+                    + "Puede estar incluido en una orden de servicio.");
+        }
     }//GEN-LAST:event_btnEliminarActionPerformed
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed

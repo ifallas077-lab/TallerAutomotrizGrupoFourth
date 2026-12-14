@@ -4,8 +4,11 @@
  */
 package Formulario;
 
+import dao.RepuestoDAO;
+import java.util.ArrayList;
 import javax.swing.JOptionPane;
 import javax.swing.ListSelectionModel;
+import javax.swing.table.DefaultTableModel;
 import modelo.Repuesto;
 
 /**
@@ -21,11 +24,14 @@ public class GestionRepuestos extends javax.swing.JFrame {
      */
     private String rol;
     private int filaSeleccionada = -1;
+    private final RepuestoDAO repuestoDAO = new RepuestoDAO();
+    private ArrayList<Repuesto> listaRepuestos = new ArrayList<>();
 
     public GestionRepuestos() {
         initComponents();
         setLocationRelativeTo(null);
         configurarTabla();
+        cargarTabla();
         limpiarFormulario();
     }
 
@@ -36,6 +42,33 @@ public class GestionRepuestos extends javax.swing.JFrame {
 
     private void configurarTabla() {
         tblRepuestos.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+    }
+
+    private void cargarTabla() {
+        DefaultTableModel modelo = (DefaultTableModel) tblRepuestos.getModel();
+        modelo.setRowCount(0);
+
+        listaRepuestos = repuestoDAO.listar();
+
+        for (Repuesto repuesto : listaRepuestos) {
+            modelo.addRow(new Object[]{
+                repuesto.getCodigo(),
+                repuesto.getNombre(),
+                repuesto.getDescripcion(),
+                repuesto.getPrecio(),
+                repuesto.getCantidad(),
+                repuesto.isEstado() ? "Activo" : "Inactivo"
+            });
+        }
+    }
+
+    private void mostrarEnControles(Repuesto repuesto) {
+        txtCodigo.setText(String.valueOf(repuesto.getCodigo()));
+        txtNombre.setText(repuesto.getNombre());
+        txtDescripcion.setText(repuesto.getDescripcion());
+        txtPrecio.setText(String.valueOf(repuesto.getPrecio()));
+        txtCantidad.setText(String.valueOf(repuesto.getCantidad()));
+        chkEstado.setSelected(repuesto.isEstado());
     }
 
     private void limpiarFormulario() {
@@ -382,7 +415,27 @@ public class GestionRepuestos extends javax.swing.JFrame {
             return;
         }
 
+        int codigoOriginal = listaRepuestos.get(filaSeleccionada).getCodigo();
+        Repuesto repuesto = obtenerDesdeControles();
 
+        if (repuesto.getCodigo() != codigoOriginal
+                && repuestoDAO.existe(repuesto.getCodigo())) {
+            JOptionPane.showMessageDialog(this,
+                    "Ya existe un repuesto con ese código.");
+            txtCodigo.requestFocus();
+            return;
+        }
+
+        if (repuestoDAO.actualizar(codigoOriginal, repuesto)) {
+            cargarTabla();
+            limpiarFormulario();
+            JOptionPane.showMessageDialog(this,
+                    "Repuesto actualizado correctamente.");
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo actualizar el repuesto. "
+                    + "Si cambió el código, puede estar usado en una orden.");
+        }
     }//GEN-LAST:event_btnEditarActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
@@ -392,17 +445,55 @@ public class GestionRepuestos extends javax.swing.JFrame {
 
         Repuesto nuevo = obtenerDesdeControles();
 
+        if (repuestoDAO.existe(nuevo.getCodigo())) {
+            JOptionPane.showMessageDialog(this,
+                    "Ya existe un repuesto con ese código.");
+            txtCodigo.requestFocus();
+            return;
+        }
 
+        if (repuestoDAO.insertar(nuevo)) {
+            cargarTabla();
+            limpiarFormulario();
+            JOptionPane.showMessageDialog(this,
+                    "Repuesto guardado correctamente.");
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo guardar el repuesto en la base de datos.");
+        }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
- if (txtCodigo.getText().trim().isEmpty()) {
+        if (txtCodigo.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Ingrese el código del repuesto.");
+            txtCodigo.requestFocus();
+            return;
+        }
+
+        int codigo;
+
+        try {
+            codigo = Integer.parseInt(txtCodigo.getText().trim());
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this,
+                    "El código debe ser numérico.");
+            return;
+        }
+
+        for (int i = 0; i < listaRepuestos.size(); i++) {
+            Repuesto repuesto = listaRepuestos.get(i);
+
+            if (repuesto.getCodigo() == codigo) {
+                tblRepuestos.setRowSelectionInterval(i, i);
+                filaSeleccionada = i;
+                mostrarEnControles(repuesto);
+                return;
+            }
+        }
+
         JOptionPane.showMessageDialog(this,
-                "Ingrese el código del repuesto.");
-        txtCodigo.requestFocus();
-        return;
-    
-}
+                "No se encontró un repuesto con ese código.");
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnVolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolverActionPerformed
@@ -425,10 +516,21 @@ public class GestionRepuestos extends javax.swing.JFrame {
             return;
         }
 
+        int codigo = listaRepuestos.get(filaSeleccionada).getCodigo();
+
+        if (repuestoDAO.eliminar(codigo)) {
+            cargarTabla();
+            limpiarFormulario();
+            JOptionPane.showMessageDialog(this,
+                    "Repuesto eliminado correctamente.");
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo eliminar el repuesto. "
+                    + "Puede estar incluido en una orden de servicio.");
+        }
     }//GEN-LAST:event_btnEliminarActionPerformed
 
     private void tblRepuestosMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblRepuestosMouseClicked
-
         int vista = tblRepuestos.getSelectedRow();
 
         if (vista < 0) {
@@ -436,7 +538,7 @@ public class GestionRepuestos extends javax.swing.JFrame {
         }
 
         filaSeleccionada = tblRepuestos.convertRowIndexToModel(vista);
-
+        mostrarEnControles(listaRepuestos.get(filaSeleccionada));
     }//GEN-LAST:event_tblRepuestosMouseClicked
 
     private void chkEstadoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_chkEstadoActionPerformed
